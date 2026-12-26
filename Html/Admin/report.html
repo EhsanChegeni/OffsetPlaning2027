@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>گزارش عملکرد | پنل مدیریت</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+
+<body data-admin-page="report">
+  <div class="app-shell">
+    <div class="app-main">
+
+      <main class="page-content">
+
+        <div class="page-head">
+          <div>
+            <h1>گزارش عملکرد</h1>
+            <nav aria-label="مسیر صفحه">
+              <ol class="breadcrumb-list">
+                <li class="breadcrumb-item"><a href="index.html">پنل مدیریت</a></li>
+                <li class="breadcrumb-item active" aria-current="page">گزارش عملکرد</li>
+              </ol>
+            </nav>
+          </div>
+          <div class="flex-row">
+            <button type="button" class="btn btn-outline btn-sm" data-toast="info" data-toast-title="خروجی" data-toast-text="خروجی نمونه آماده شد."><i data-lucide="download"></i> خروجی اکسل</button>
+            <button type="button" class="btn btn-outline btn-sm" data-toast="info" data-toast-title="چاپ" data-toast-text="دستور چاپ نمونه."><i data-lucide="printer"></i> چاپ</button>
+          </div>
+        </div>
+
+        <!-- فیلتر گزارش -->
+        <div class="card mb-3">
+          <div class="card-head">
+            <h3>فیلتر گزارش</h3>
+          </div>
+          <form data-report-filter>
+            <div class="grid grid-4">
+              <div class="field">
+                <label class="field-label" for="rf-from">از تاریخ</label>
+                <input class="field-control" id="rf-from" type="date" value="2026-11-01">
+              </div>
+              <div class="field">
+                <label class="field-label" for="rf-to">تا تاریخ</label>
+                <input class="field-control" id="rf-to" type="date" value="2026-11-20">
+              </div>
+              <div class="field">
+                <label class="field-label" for="rf-type">نوع گزارش</label>
+                <select class="field-control" id="rf-type">
+                  <option selected>عملکرد کلی</option>
+                  <option>نوبت‌ها</option>
+                  <option>ثبت‌نام مراجعان</option>
+                  <option>پیام‌های سایت</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="rf-group">تفکیک بر اساس</label>
+                <select class="field-control" id="rf-group">
+                  <option selected>روز</option>
+                  <option>هفته</option>
+                  <option>ماه</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex-row">
+              <button type="submit" class="btn btn-primary btn-sm"><i data-lucide="search"></i> اعمال فیلتر</button>
+              <button type="reset" class="btn btn-ghost btn-sm">بازنشانی</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- خلاصهٔ آماری -->
+        <div class="grid grid-4 mb-3">
+          <div class="stat-tile" style="--tile-accent: var(--primary);">
+            <span class="stat-label"><i data-lucide="calendar-days"></i> کل نوبت‌های بازه</span>
+            <span class="stat-value">۱۸۴</span>
+            <span class="stat-sub flex-row" style="gap: 0.3rem;">
+              <span class="stat-trend is-up"><i data-lucide="arrow-up-right"></i> ۹٪</span>
+              نسبت به بازهٔ قبل
+            </span>
+          </div>
+          <div class="stat-tile" style="--tile-accent: var(--success);">
+            <span class="stat-label"><i data-lucide="circle-check"></i> انجام‌شده</span>
+            <span class="stat-value">۱۵۲</span>
+            <span class="stat-sub flex-row" style="gap: 0.3rem;">
+              <span class="stat-trend is-up"><i data-lucide="arrow-up-right"></i> ۱۱٪</span>
+              نسبت به بازهٔ قبل
+            </span>
+          </div>
+          <div class="stat-tile" style="--tile-accent: var(--warning);">
+            <span class="stat-label"><i data-lucide="user-x"></i> لغوشده</span>
+            <span class="stat-value">۱۹</span>
+            <span class="stat-sub flex-row" style="gap: 0.3rem;">
+              <span class="stat-trend is-down"><i data-lucide="arrow-down-right"></i> ۴٪</span>
+              نسبت به بازهٔ قبل
+            </span>
+          </div>
+          <div class="stat-tile" style="--tile-accent: var(--info);">
+            <span class="stat-label"><i data-lucide="users"></i> مراجع جدید</span>
+            <span class="stat-value">۴۱</span>
+            <span class="stat-sub flex-row" style="gap: 0.3rem;">
+              <span class="stat-trend is-up"><i data-lucide="arrow-up-right"></i> ۱۸٪</span>
+              نسبت به بازهٔ قبل
+            </span>
+          </div>
+        </div>
+
+        <!-- نمودار ستونی -->
+        <div class="card mb-3">
+          <div class="card-head">
+            <div>
+              <h3>روند بازهٔ انتخابی</h3>
+              <p class="text-sm mb-0">نمودار نمونه با CSS خالص — در پروژهٔ خود با کتابخانهٔ نمودار جایگزین کنید.</p>
+            </div>
+            <span class="badge is-outline-primary">تفکیک: روزانه</span>
+          </div>
+          <div style="display: flex; gap: 10px; height: 200px; padding-top: 1rem;">
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: center;">
+              <div style="height: 40%; background: var(--primary); border-radius: 8px 8px 4px 4px; opacity: 0.55;"></div><span class="text-xs">۱۶</span>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: center;">
+              <div style="height: 62%; background: var(--primary); border-radius: 8px 8px 4px 4px; opacity: 0.55;"></div><span class="text-xs">۱۷</span>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: center;">
+              <div style="height: 55%; background: var(--primary); border-radius: 8px 8px 4px 4px; opacity: 0.55;"></div><span class="text-xs">۱۸</span>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: center;">
+              <div style="height: 85%; background: var(--primary); border-radius: 8px 8px 4px 4px;"></div><span class="text-xs text-bold">۱۹</span>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: center;">
+              <div style="height: 70%; background: var(--primary); border-radius: 8px 8px 4px 4px; opacity: 0.55;"></div><span class="text-xs">۲۰</span>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: center;">
+              <div style="height: 48%; background: var(--primary); border-radius: 8px 8px 4px 4px; opacity: 0.55;"></div><span class="text-xs">۲۱</span>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: center;">
+              <div style="height: 30%; background: var(--primary); border-radius: 8px 8px 4px 4px; opacity: 0.55;"></div><span class="text-xs">۲۲</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- جدول ریز گزارش -->
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>روز</th>
+                <th>نوبت ثبت‌شده</th>
+                <th>انجام‌شده</th>
+                <th>لغوشده</th>
+                <th>مراجع جدید</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="text-bold">۱۴۰۴/۰۹/۱۹</td>
+                <td class="num">۱۸</td>
+                <td class="num text-success">۱۵</td>
+                <td class="num text-danger">۲</td>
+                <td class="num">۵</td>
+              </tr>
+              <tr>
+                <td class="text-bold">۱۴۰۴/۰۹/۱۸</td>
+                <td class="num">۱۲</td>
+                <td class="num text-success">۱۰</td>
+                <td class="num text-danger">۱</td>
+                <td class="num">۳</td>
+              </tr>
+              <tr>
+                <td class="text-bold">۱۴۰۴/۰۹/۱۷</td>
+                <td class="num">۱۴</td>
+                <td class="num text-success">۱۲</td>
+                <td class="num text-danger">۱</td>
+                <td class="num">۴</td>
+              </tr>
+              <tr>
+                <td class="text-bold">۱۴۰۴/۰۹/۱۶</td>
+                <td class="num">۲۱</td>
+                <td class="num text-success">۱۸</td>
+                <td class="num text-danger">۳</td>
+                <td class="num">۷</td>
+              </tr>
+              <tr>
+                <td class="text-bold">۱۴۰۴/۰۹/۱۵</td>
+                <td class="num">۹</td>
+                <td class="num text-success">۷</td>
+                <td class="num text-danger">۱</td>
+                <td class="num">۲</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- پیجر به سبک مرجع -->
+        <div class="pager-row">
+          <div class="pager-meta">
+            <span>تعداد کل ردیف‌ها: <strong>۶۰</strong></span>
+            <select class="page-size-select" aria-label="تعداد در هر صفحه">
+              <option selected>۵ در هر صفحه</option>
+              <option>۱۰ در هر صفحه</option>
+              <option>۱۵ در هر صفحه</option>
+              <option>۲۰ در هر صفحه</option>
+            </select>
+          </div>
+          <div class="pager-nav">
+            <button type="button" class="pager-btn" disabled><i data-lucide="arrow-right"></i> قبلی</button>
+            <span>صفحه <strong>۱</strong> از <strong>۱۲</strong></span>
+            <button type="button" class="pager-btn">بعدی <i data-lucide="arrow-left"></i></button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/vendor/lucide/lucide.min.js"></script>
+  <script src="assets/js/admin.js"></script>
+  <script>
+    // فرم فیلتر نمونه: فقط توست موفقیت — در پروژهٔ واقعی درخواست سرور ارسال می‌شود.
+    document.querySelector("[data-report-filter]").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var stack = document.querySelector(".toast-stack");
+      if (!stack) return;
+      var item = document.createElement("div");
+      item.className = "toast-item is-success";
+      item.innerHTML =
+        '<span class="toast-icon"><i data-lucide="check-circle-2"></i></span>' +
+        '<div class="min-w-0"><p class="toast-title"></p><p class="toast-text"></p></div>' +
+        '<button type="button" class="toast-close" aria-label="بستن"><i data-lucide="x"></i></button>';
+      item.querySelector(".toast-title").textContent = "فیلتر اعمال شد";
+      item.querySelector(".toast-text").textContent = "داده‌های نمونه بازخوانی شدند.";
+      stack.appendChild(item);
+      if (window.lucide) window.lucide.createIcons();
+      requestAnimationFrame(function () { item.classList.add("show"); });
+      var btn = event.target.querySelector("button[type='submit']");
+      if (btn) btn.classList.remove("is-loading");
+      setTimeout(function () {
+        item.classList.remove("show");
+        setTimeout(function () { item.remove(); }, 300);
+      }, 4200);
+      item.querySelector(".toast-close").addEventListener("click", function () {
+        item.classList.remove("show");
+        setTimeout(function () { item.remove(); }, 300);
+      });
+    });
+  </script>
+</body>
+</html>

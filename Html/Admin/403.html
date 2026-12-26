@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دسترسی محدود | پنل مدیریت</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+
+<body data-admin-page="forbidden">
+  <div class="app-shell">
+    <div class="app-main">
+
+      <main class="page-content" style="display: grid; place-items: center; min-height: calc(100vh - var(--topbar-h));">
+
+        <div class="empty-state" style="max-width: 480px;">
+          <span class="empty-icon" style="background: var(--warning-soft); color: var(--warning);"><i data-lucide="lock"></i></span>
+          <h1 style="font-size: 4.5rem; font-weight: 900; line-height: 1; color: var(--text-1);">۴۰۳</h1>
+          <h3>به این بخش دسترسی ندارید</h3>
+          <p>این صفحه برای نقش کاربری شما قابل مشاهده نیست. اگر فکر می‌کنید اشتباهی رخ داده، با مدیر سیستم تماس بگیرید.</p>
+          <div class="flex-row mt-3" style="justify-content: center;">
+            <a href="index.html" class="btn btn-primary"><i data-lucide="layout-dashboard"></i> بازگشت به داشبورد</a>
+            <button type="button" class="btn btn-outline" onclick="history.back()"><i data-lucide="arrow-left"></i> صفحهٔ قبلی</button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/vendor/lucide/lucide.min.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

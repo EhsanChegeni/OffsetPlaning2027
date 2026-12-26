@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تنظیمات سایت | پنل مدیریت</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+
+<body data-admin-page="settings">
+  <div class="app-shell">
+    <div class="app-main">
+
+      <main class="page-content">
+
+        <div class="page-head">
+          <div>
+            <h1>تنظیمات سایت</h1>
+            <nav aria-label="مسیر صفحه">
+              <ol class="breadcrumb-list">
+                <li class="breadcrumb-item"><a href="index.html">پنل مدیریت</a></li>
+                <li class="breadcrumb-item active" aria-current="page">تنظیمات سایت</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+
+        <div class="alert is-info">
+          <i data-lucide="info"></i>
+          <div>
+            <p class="alert-title">نمونهٔ قالب</p>
+            <p class="alert-text">کلیدهای تنظیمات مطابق جدول AppSetting پروژه است؛ مقادیر فعلی نمونه هستند و با ذخیره در جای واقعی ثبت نمی‌شوند.</p>
+          </div>
+          <button type="button" class="alert-close" aria-label="بستن"><i data-lucide="x"></i></button>
+        </div>
+
+        <div class="card" data-tabs>
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn is-active" data-tab-target="s-general" role="tab" aria-selected="true"><i data-lucide="layout-grid"></i> عمومی</button>
+            <button type="button" class="tab-btn" data-tab-target="s-booking" role="tab" aria-selected="false"><i data-lucide="calendar-days"></i> نوبت‌گیری</button>
+            <button type="button" class="tab-btn" data-tab-target="s-sms" role="tab" aria-selected="false"><i data-lucide="message-square-text"></i> پیامک و ورود</button>
+            <button type="button" class="tab-btn" data-tab-target="s-backup" role="tab" aria-selected="false"><i data-lucide="database-backup"></i> پشتیبان‌گیری</button>
+          </div>
+
+          <!-- عمومی -->
+          <div class="tab-panel is-active" data-tab-panel="s-general">
+            <form novalidate>
+              <div class="grid grid-2">
+                <div class="field">
+                  <label class="field-label" for="st-title">عنوان سایت</label>
+                  <input class="field-control" id="st-title" type="text" value="کلینیک دندان‌پزشکی — صفحهٔ اصلی">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="st-admin-title">عنوان پنل مدیریت</label>
+                  <input class="field-control" id="st-admin-title" type="text" value="پنل مدیریت">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="st-email">ایمیل پشتیبانی</label>
+                  <input class="field-control" id="st-email" type="email" dir="ltr" placeholder="support@example.com">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="st-lang">زبان پیش‌فرض</label>
+                  <select class="field-control" id="st-lang">
+                    <option selected>فارسی (RTL)</option>
+                    <option>English (LTR)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label class="switch">
+                  <input type="checkbox">
+                  <span class="switch-track"></span>
+                  <span>حالت تعمیر سایت</span>
+                  <span class="switch-off-text">در حالت تعمیر، بازدیدکنندگان صفحهٔ پیام می‌بینند</span>
+                </label>
+              </div>
+              <div class="flex-row mt-2">
+                <button type="submit" class="btn btn-primary" data-loading-demo><i data-lucide="save"></i> ذخیرهٔ تغییرات</button>
+                <button type="reset" class="btn btn-ghost">بازگردانی</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- نوبت‌گیری -->
+          <div class="tab-panel" data-tab-panel="s-booking">
+            <form novalidate>
+              <div class="grid grid-2">
+                <div class="field">
+                  <label class="field-label" for="st-daily-limit">سقف نوبت روزانه برای هر مراجع</label>
+                  <input class="field-control" id="st-daily-limit" type="number" min="1" max="10" value="1">
+                  <p class="field-hint">کلید AppSetting: <span class="ltr-nums">AppointmentDailyLimit</span></p>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="st-checkup-days">فاصلهٔ یادآوری چک‌آپ (روز)</label>
+                  <input class="field-control" id="st-checkup-days" type="number" min="1" value="90">
+                  <p class="field-hint">کلید AppSetting: <span class="ltr-nums">CheckupReminderDays</span></p>
+                </div>
+              </div>
+              <div class="field">
+                <label class="switch">
+                  <input type="checkbox" checked>
+                  <span class="switch-track"></span>
+                  <span>ارسال پیامک تأیید پس از ثبت نوبت</span>
+                </label>
+              </div>
+              <div class="flex-row mt-2">
+                <button type="submit" class="btn btn-primary" data-loading-demo><i data-lucide="save"></i> ذخیرهٔ تغییرات</button>
+                <button type="reset" class="btn btn-ghost">بازگردانی</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- پیامک و ورود -->
+          <div class="tab-panel" data-tab-panel="s-sms">
+            <form novalidate>
+              <div class="grid grid-2">
+                <div class="field">
+                  <label class="field-label" for="st-otp-expire">مهلت اعتبار کد ورود (دقیقه)</label>
+                  <input class="field-control" id="st-otp-expire" type="number" min="1" max="10" value="2">
+                  <p class="field-hint">کلید AppSetting: <span class="ltr-nums">OtpExpireMinutes</span></p>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="st-otp-max">حداکثر درخواست کد در ساعت</label>
+                  <input class="field-control" id="st-otp-max" type="number" min="1" max="20" value="3">
+                  <p class="field-hint">کلید AppSetting: <span class="ltr-nums">OtpMaxRequestsPerHour</span></p>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="st-sms-sender">خط ارسال‌کننده</label>
+                  <input class="field-control" id="st-sms-sender" type="text" dir="ltr" placeholder="+98xxxxxxxxxx">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="st-sms-provider">سرویس پیامک</label>
+                  <select class="field-control" id="st-sms-provider">
+                    <option selected>کاوه‌نگار</option>
+                    <option>فروشندهٔ دیگر…</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label class="switch">
+                  <input type="checkbox">
+                  <span class="switch-track"></span>
+                  <span>حالت توسعه (کد به‌جای ارسال، در لاگ نوشته شود)</span>
+                  <span class="switch-off-text">فقط در محیط توسعه فعال شود</span>
+                </label>
+              </div>
+              <div class="flex-row mt-2">
+                <button type="submit" class="btn btn-primary" data-loading-demo><i data-lucide="save"></i> ذخیرهٔ تغییرات</button>
+                <button type="reset" class="btn btn-ghost">بازگردانی</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- پشتیبان‌گیری -->
+          <div class="tab-panel" data-tab-panel="s-backup">
+            <div class="field">
+              <label class="switch">
+                <input type="checkbox" checked>
+                <span class="switch-track"></span>
+                <span>پشتیبان‌گیری خودکار شبانه</span>
+              </label>
+            </div>
+            <div class="grid grid-2 mt-1">
+              <div class="field">
+                <label class="field-label" for="st-backup-time">ساعت اجرا</label>
+                <input class="field-control" id="st-backup-time" type="time" value="23:00">
+              </div>
+              <div class="field">
+                <label class="field-label" for="st-backup-keep">تعداد نسخه‌های نگهداری‌شده</label>
+                <input class="field-control" id="st-backup-keep" type="number" min="1" value="14">
+              </div>
+            </div>
+            <div class="card-foot flex-row" style="justify-content: space-between;">
+              <span class="text-xs text-3">آخرین پشتیبان: دیروز، ۲۳:۰۰ — حجم ۲.۴ گیگابایت (نمونه)</span>
+              <button type="button" class="btn btn-soft btn-sm" data-loading-demo><i data-lucide="refresh-ccw"></i> پشتیبان‌گیری الآن</button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/vendor/lucide/lucide.min.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

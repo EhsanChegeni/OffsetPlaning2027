@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>فهرست داده‌ها | پنل مدیریت</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+
+<body data-admin-page="table">
+  <div class="app-shell">
+    <div class="app-main">
+
+      <main class="page-content">
+
+        <div class="page-head">
+          <div>
+            <h1>فهرست داده‌ها</h1>
+            <nav aria-label="مسیر صفحه">
+              <ol class="breadcrumb-list">
+                <li class="breadcrumb-item"><a href="index.html">پنل مدیریت</a></li>
+                <li class="breadcrumb-item active" aria-current="page">فهرست داده‌ها</li>
+              </ol>
+            </nav>
+          </div>
+          <div class="flex-row">
+            <button type="button" class="btn btn-outline btn-sm"><i data-lucide="download"></i> خروجی</button>
+            <button type="button" class="btn btn-primary btn-sm"><i data-lucide="plus"></i> رکورد جدید</button>
+          </div>
+        </div>
+
+        <div class="alert is-info">
+          <i data-lucide="info"></i>
+          <div>
+            <p class="alert-title">جستجوی جدول</p>
+            <p class="alert-text">کادر جستجوی زیر با جاوااسکریپت قالب روی همین جدول فیلتر می‌کند؛ در پروژهٔ واقعی جای آن را درخواست سرور می‌گیرد.</p>
+          </div>
+          <button type="button" class="alert-close" aria-label="بستن"><i data-lucide="x"></i></button>
+        </div>
+
+        <div class="table-toolbar">
+          <div class="input-group has-icon-start" style="flex: 1; min-width: 240px; max-width: 340px;">
+            <span class="group-icon"><i data-lucide="search"></i></span>
+            <input type="search" class="field-control" placeholder="جستجوی نام یا ایمیل…" data-table-filter="#dataTable">
+          </div>
+
+          <div class="flex-row" style="gap: 0.4rem;">
+            <button type="button" class="chip is-active">همه</button>
+            <button type="button" class="chip">فعال</button>
+            <button type="button" class="chip">در انتظار</button>
+            <button type="button" class="chip">غیرفعال</button>
+          </div>
+
+          <div class="spacer"></div>
+
+          <button type="button" class="btn btn-outline btn-sm"><i data-lucide="filter"></i> فیلتر پیشرفته</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="dataTable">
+            <thead>
+              <tr>
+                <th style="width: 42px;"><input type="checkbox" data-select-all aria-label="انتخاب همه"></th>
+                <th>کاربر</th>
+                <th>نقش</th>
+                <th>وضعیت</th>
+                <th>مبلغ خرید (تومان)</th>
+                <th>تاریخ عضویت</th>
+                <th style="width: 120px;">عملیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="checkbox" aria-label="انتخاب ردیف"></td>
+                <td>
+                  <div class="cell-user">
+                    <span class="avatar is-sm">س م</span>
+                    <div><div class="u-name">سارا محمدی</div><div class="u-mail">sara@example.com</div></div>
+                  </div>
+                </td>
+                <td>مدیر محتوا</td>
+                <td><span class="badge is-success"><span class="badge-dot"></span> فعال</span></td>
+                <td class="num">۱۲٬۵۰۰٬۰۰۰</td>
+                <td>۱۴۰۴/۰۸/۰۲</td>
+                <td>
+                  <div class="cell-actions">
+                    <button type="button" class="row-action tooltip-host" data-tooltip="مشاهده"><i data-lucide="eye"></i></button>
+                    <button type="button" class="row-action tooltip-host" data-tooltip="ویرایش"><i data-lucide="pencil"></i></button>
+                    <button type="button" class="row-action is-danger tooltip-host" data-tooltip="حذف" data-modal-open="delete-modal"><i data-lucide="trash-2"></i></button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" aria-label="انتخاب ردیف"></td>
+                <td>
+                  <div class="cell-user">
+                    <span class="avatar is-sm">ر ک</span>
+                    <div><div class="u-name">رضا کریمی</div><div class="u-mail">reza@example.com</div></div>
+                  </div>
+                </td>
+                <td>پشتیبان</td>
+                <td><span class="badge is-success"><span class="badge-dot"></span> فعال</span></td>
+                <td class="num">۳٬۲۰۰٬۰۰۰</td>
+                <td>۱۴۰۴/۰۷/۱۹</td>
+                <td>
+                  <div class="cell-actions">
+                    <button type="button" class="row-action tooltip-host" data-tooltip="مشاهده"><i data-lucide="eye"></i></button>
+                    <button type="button" class="row-action tooltip-host" data-tooltip="ویرایش"><i data-lucide="pencil"></i></button>
+                    <button type="button" class="row-action is-danger tooltip-host" data-tooltip="حذف" data-modal-open="delete-modal"><i data-lucide="trash-2"></i></button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" aria-label="انتخاب ردیف"></td>
+                <td>
+                  <div class="cell-user">
+                    <span class="avatar is-sm">م ا</span>
+                    <div><div class="u-name">مریم احمدی</div><div class="u-mail">maryam@example.com</div></div>
+                  </div>
+                </td>
+                <td>کارشناس فروش</td>
+                <td><span class="badge is-warning"><i data-lucide="clock"></i> در انتظار</span></td>
+                <td class="num">۸۷۰٬۰۰۰</td>
+                <td>۱۴۰۴/۰۷/۱۰</td>
+                <td>
+                  <div class="cell-actions">
+                    <button type="button" class="row-action tooltip-host" data-tooltip="مشاهده"><i data-lucide="eye"></i></button>
+                    <button type="button" class="row-action tooltip-host" data-tooltip="ویرایش"><i data-lucide="pencil"></i></button>
+                    <button type="button" class="row-action is-danger tooltip-host" data-tooltip="حذف" data-modal-open="delete-modal"><i data-lucide="trash-2"></i></button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" aria-label="انتخاب ردیف"></td>
+                <td>
+                  <div class="cell-user">
+                    <span class="avatar is-sm">ع ن</span>
+                    <div><div class="u-name">علی نیک‌پور</div><div class="u-mail">ali@example.com</div></div>
+                  </div>
+                </td>
+                <td>مشتری</td>
+                <td><span class="badge is-danger"><span class="badge-dot"></span> غیرفعال</span></td>
+                <td class="num">۰</td>
+                <td>۱۴۰۴/۰۶/۲۸</td>
+                <td>
+                  <div class="cell-actions">
+                    <button type="button" class="row-action tooltip-host" data-tooltip="مشاهده"><i data-lucide="eye"></i></button>
+                    <button type="button" class="row-action tooltip-host" data-tooltip="ویرایش"><i data-lucide="pencil"></i></button>
+                    <button type="button" class="row-action is-danger tooltip-host" data-tooltip="حذف" data-modal-open="delete-modal"><i data-lucide="trash-2"></i></button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" aria-label="انتخاب ردیف"></td>
+                <td>
+                  <div class="cell-user">
+                    <span class="avatar is-sm">ز ح</span>
+                    <div><div class="u-name">زهرا حسینی</div><div class="u-mail">zahra@example.com</div></div>
+                  </div>
+                </td>
+                <td>مشتری</td>
+                <td><span class="badge is-success"><span class="badge-dot"></span> فعال</span></td>
+                <td class="num">۲۱٬۰۰۰٬۰۰۰</td>
+                <td>۱۴۰۴/۰۶/۱۵</td>
+                <td>
+                  <div class="cell-actions">
+                    <button type="button" class="row-action tooltip-host" data-tooltip="مشاهده"><i data-lucide="eye"></i></button>
+                    <button type="button" class="row-action tooltip-host" data-tooltip="ویرایش"><i data-lucide="pencil"></i></button>
+                    <button type="button" class="row-action is-danger tooltip-host" data-tooltip="حذف" data-modal-open="delete-modal"><i data-lucide="trash-2"></i></button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" aria-label="انتخاب ردیف"></td>
+                <td>
+                  <div class="cell-user">
+                    <span class="avatar is-sm">ح ق</span>
+                    <div><div class="u-name">حسین قاسمی</div><div class="u-mail">hossein@example.com</div></div>
+                  </div>
+                </td>
+                <td>حسابدار</td>
+                <td><span class="badge is-info"><i data-lucide="clock"></i> جدید</span></td>
+                <td class="num">۵٬۴۰۰٬۰۰۰</td>
+                <td>۱۴۰۴/۰۵/۳۰</td>
+                <td>
+                  <div class="cell-actions">
+                    <button type="button" class="row-action tooltip-host" data-tooltip="مشاهده"><i data-lucide="eye"></i></button>
+                    <button type="button" class="row-action tooltip-host" data-tooltip="ویرایش"><i data-lucide="pencil"></i></button>
+                    <button type="button" class="row-action is-danger tooltip-host" data-tooltip="حذف" data-modal-open="delete-modal"><i data-lucide="trash-2"></i></button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pager-row">
+          <div class="pager-meta">
+            <span>تعداد کل: <strong>۱۲</strong></span>
+            <select class="page-size-select" aria-label="تعداد در هر صفحه">
+              <option>۵ در هر صفحه</option>
+              <option selected>۱۰ در هر صفحه</option>
+              <option>۱۵ در هر صفحه</option>
+              <option>۲۰ در هر صفحه</option>
+            </select>
+          </div>
+          <div class="pager-nav">
+            <button type="button" class="pager-btn" disabled><i data-lucide="arrow-right"></i> قبلی</button>
+            <span>صفحه <strong>۱</strong> از <strong>۳</strong></span>
+            <button type="button" class="pager-btn">بعدی <i data-lucide="arrow-left"></i></button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- ============ DELETE MODAL ============ -->
+    <div class="modal-overlay" data-modal-id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="modal-card modal-sm">
+        <div class="modal-head">
+          <span class="modal-icon" style="background: var(--danger-soft); color: var(--danger);"><i data-lucide="triangle-alert"></i></span>
+          <h3 id="delete-modal-title">حذف رکورد</h3>
+          <button type="button" class="modal-close" data-modal-close aria-label="بستن"><i data-lucide="x"></i></button>
+        </div>
+        <p class="text-sm">آیا از حذف این رکورد مطمئن هستید؟ این عمل قابل بازگشت نیست.</p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-modal-close>انصراف</button>
+          <button type="button" class="btn btn-danger" data-modal-close data-toast="danger" data-toast-title="حذف شد" data-toast-text="رکورد نمونه حذف شد.">حذف کن</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/lucide/lucide.min.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

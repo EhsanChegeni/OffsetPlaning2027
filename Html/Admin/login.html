@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ورود | پنل مدیریت</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="assets/css/admin.css">
+  <style>
+    /* صفحهٔ ورود: چیدمان مستقل، بدون سایدبار */
+    body.auth-body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      background:
+        radial-gradient(60% 60% at 85% 10%, var(--primary-soft) 0%, transparent 60%),
+        radial-gradient(50% 50% at 10% 90%, var(--info-soft) 0%, transparent 60%),
+        var(--bg);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 2rem 1.75rem;
+    }
+
+    .auth-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1.8rem;
+      text-align: center;
+    }
+
+    .auth-brand .brand-mark {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--primary);
+      color: var(--text-on-primary);
+      display: grid;
+      place-items: center;
+    }
+
+    .auth-brand .brand-mark .lucide { width: 26px; height: 26px; }
+
+    .auth-brand h1 { font-size: 1.2rem; margin: 0; }
+
+    .auth-brand p { font-size: 0.85rem; margin: 0; }
+
+    .auth-foot {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-3);
+    }
+
+    /* کپچا — به سبک صفحهٔ ورود مرجع */
+    .captcha-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .captcha-canvas {
+      border-radius: 0.5rem;
+      display: block;
+      border: 1px solid var(--border);
+    }
+
+    .captcha-refresh {
+      width: 2rem;
+      height: 2rem;
+      border: 0;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .captcha-refresh .lucide { width: 15px; height: 15px; }
+
+    .captcha-hint {
+      font-size: 0.74rem;
+      color: var(--text-3);
+      margin: 0 0 1.1rem;
+    }
+  </style>
+</head>
+
+<body class="auth-body">
+  <div class="auth-card animate-in">
+    <div class="auth-brand">
+      <span class="brand-mark"><i data-lucide="shield-check"></i></span>
+      <h1>ورود به پنل مدیریت</h1>
+      <p>برای ادامه، اطلاعات حساب خود را وارد کنید.</p>
+    </div>
+
+    <form novalidate>
+      <div class="field">
+        <label class="field-label" for="login-user">نام کاربری یا ایمیل <span class="req">*</span></label>
+        <div class="input-group has-icon-start">
+          <span class="group-icon"><i data-lucide="user-round"></i></span>
+          <input class="field-control" id="login-user" type="text" placeholder="admin" autocomplete="username">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="login-pass">رمز عبور <span class="req">*</span></label>
+        <div class="input-group has-btn-end">
+          <input class="field-control" id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+          <button type="button" class="group-btn" data-password-toggle aria-label="نمایش رمز">
+            <i data-lucide="eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-row" style="justify-content: space-between; margin-bottom: 1.25rem;">
+        <label class="switch" style="font-size: 0.85rem;">
+          <input type="checkbox">
+          <span class="switch-track"></span>
+          <span>مرا به خاطر بسپار</span>
+        </label>
+        <a href="#" class="text-sm">فراموشی رمز؟</a>
+      </div>
+
+      <!-- کپچا: فیلد ورود کد -->
+      <div class="field">
+        <label class="field-label" for="login-captcha">کد امنیتی <span class="req">*</span></label>
+        <div class="input-group has-icon-start">
+          <span class="group-icon"><i data-lucide="shield-check"></i></span>
+          <input class="field-control" id="login-captcha" type="text" inputmode="numeric" autocomplete="off" placeholder="معادل عددی را وارد کنید">
+        </div>
+        <p class="field-error hidden" id="captcha-error"></p>
+      </div>
+
+      <!-- کپچا: حروف روی Canvas + دکمهٔ کد جدید -->
+      <div class="captcha-row">
+        <canvas id="captcha-canvas" class="captcha-canvas" width="250" height="50" aria-label="تصویر کد امنیتی"></canvas>
+        <button type="button" id="captcha-refresh" class="captcha-refresh" title="کد جدید" aria-label="تولید کد امنیتی جدید">
+          <i data-lucide="refresh-cw"></i>
+        </button>
+      </div>
+      <p class="captcha-hint">این کپچا نمونهٔ قالب است و فقط سمت مرورگر بررسی می‌شود؛ در پروژهٔ واقعی اعتبارسنجی آن سمت سرور انجام می‌گیرد.</p>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-submit">
+        ورود به پنل
+      </button>
+    </form>
+
+    <div class="auth-foot">© ۱۴۰۴ — قالب پنل مدیریت</div>
+  </div>
+
+  <div class="toast-stack" aria-live="polite"></div>
+
+  <script src="assets/vendor/lucide/lucide.min.js"></script>
+  <script src="assets/js/admin.js"></script>
+  <script>
+    // کپچای نمونه — الگو برداری‌شده از صفحهٔ ورود قالب مرجع؛ اعتبارسنجی فقط سمت مرورگر.
+    (function () {
+      'use strict';
+
+      var canvas = document.getElementById('captcha-canvas');
+      var refreshBtn = document.getElementById('captcha-refresh');
+      var input = document.getElementById('login-captcha');
+      var error = document.getElementById('captcha-error');
+      var form = document.querySelector('form');
+      if (!canvas || !refreshBtn || !input || !error || !form) return;
+      var ctx = canvas.getContext('2d');
+
+      var PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      var currentCode = '';   // معادل لاتین کد برای مقایسه
+
+      function randomInt(min, max) { return Math.floor(Math.random() * (max - min) + min); }
+      function randomColor(min, max) {
+        return 'rgb(' + randomInt(min, max) + ',' + randomInt(min, max) + ',' + randomInt(min, max) + ')';
+      }
+
+      function newCode() {
+        currentCode = '';
+        var shown = '';
+        for (var i = 0; i < 5; i++) {
+          var digit = randomInt(0, 10);
+          currentCode += String(digit);
+          shown += PERSIAN_DIGITS[digit];
+        }
+        return shown;
+      }
+
+      function draw(code) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // پس‌زمینه
+        ctx.fillStyle = '#f3f3f5';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // خطوط نویز کم‌رنگ
+        for (var i = 0; i < 4; i++) {
+          ctx.save();
+          ctx.strokeStyle = randomColor(140, 210);
+          ctx.globalAlpha = 0.45;
+          ctx.beginPath();
+          ctx.moveTo(randomInt(0, canvas.width), randomInt(0, canvas.height));
+          ctx.lineTo(randomInt(0, canvas.width), randomInt(0, canvas.height));
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // حروف فارسی عدد
+        ctx.save();
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1f2937';
+        ctx.font = '22px "Yekan Bakh", Tahoma, sans-serif';
+        ctx.shadowBlur = 2;
+        ctx.shadowColor = 'rgba(31,41,55,0.3)';
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate((randomInt(-2, 2) * Math.PI) / 180);
+        var step = 38;
+        var startX = -((code.length - 1) * step) / 2;
+        for (var d = 0; d < code.length; d++) {
+          ctx.save();
+          ctx.translate(startX + d * step, 0);
+          ctx.rotate((randomInt(-6, 6) * Math.PI) / 180);
+          ctx.fillText(code.charAt(d), 0, 0);
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // نقاط نویز
+        for (var j = 0; j < 20; j++) {
+          ctx.save();
+          ctx.fillStyle = randomColor(0, 255);
+          ctx.beginPath();
+          ctx.arc(randomInt(0, canvas.width), randomInt(0, canvas.height), 1, 0, 2 * Math.PI);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function showError(message) {
+        error.textContent = message;
+        error.classList.remove('hidden');
+      }
+
+      function toLatinDigits(text) {
+        return String(text).replace(/[\u06F0-\u06F9]/g, function (ch) {
+          return String(ch.charCodeAt(0) - 0x06F0);
+        });
+      }
+
+      refreshBtn.addEventListener('click', function () {
+        draw(newCode());
+        input.value = '';
+        error.classList.add('hidden');
+      });
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var user = document.getElementById('login-user');
+        var pass = document.getElementById('login-pass');
+        if (!user.value.trim()) { showError('نام کاربری را وارد کنید.'); user.focus(); return; }
+        if (!pass.value) { showError('رمز عبور را وارد کنید.'); pass.focus(); return; }
+        if (toLatinDigits(input.value.trim()) !== currentCode) {
+          showError('کد امنیتی درست نیست؛ کد جدید گرفته شد.');
+          draw(newCode());
+          input.value = '';
+          input.focus();
+          return;
+        }
+        error.classList.add('hidden');
+        // ورود نمونه: در نسخهٔ واقعی درخواست به سرور ارسال می‌شود
+        window.location.href = 'index.html';
+      });
+
+      draw(newCode());
+
+      // دستگیرهٔ پیش‌نمایش/تست قالب — در نسخهٔ واقعی کد سمت سرور نگه داشته می‌شود
+      window.__adminDemoCaptcha = function () { return currentCode; };
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>اجزای رابط کاربری | پنل مدیریت</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+
+<body data-admin-page="components">
+  <div class="app-shell">
+    <div class="app-main">
+
+      <main class="page-content">
+
+        <div class="page-head">
+          <div>
+            <h1>اجزای رابط کاربری</h1>
+            <nav aria-label="مسیر صفحه">
+              <ol class="breadcrumb-list">
+                <li class="breadcrumb-item"><a href="index.html">پنل مدیریت</a></li>
+                <li class="breadcrumb-item active" aria-current="page">اجزای رابط کاربری</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+
+        <!-- دکمه‌ها -->
+        <div class="card mb-3">
+          <div class="card-head"><h3>دکمه‌ها</h3></div>
+          <div class="flex-row mb-2">
+            <button type="button" class="btn btn-primary">اصلی</button>
+            <button type="button" class="btn btn-primary-outline">خط‌دار اصلی</button>
+            <button type="button" class="btn btn-soft">ملایم</button>
+            <button type="button" class="btn btn-outline">خط‌دار</button>
+            <button type="button" class="btn btn-ghost">شفاف</button>
+            <button type="button" class="btn btn-danger">خطر</button>
+            <button type="button" class="btn btn-danger-soft">ملایم خطر</button>
+            <button type="button" class="btn btn-success">موفق</button>
+          </div>
+          <div class="flex-row mb-2">
+            <button type="button" class="btn btn-primary btn-sm"><i data-lucide="plus"></i> با آیکون و اندازهٔ کوچک</button>
+            <button type="button" class="btn btn-primary btn-lg">اندازهٔ بزرگ</button>
+            <button type="button" class="btn btn-outline icon-only" aria-label="فقط آیکون"><i data-lucide="pencil"></i></button>
+            <button type="button" class="btn btn-soft" data-loading-demo>حالت لودینگ</button>
+            <button type="button" class="btn btn-primary" disabled>غیرفعال</button>
+          </div>
+          <div class="flex-row">
+            <button type="button" class="row-action tooltip-host" data-tooltip="نمایش"><i data-lucide="eye"></i></button>
+            <button type="button" class="row-action tooltip-host" data-tooltip="ویرایش"><i data-lucide="pencil"></i></button>
+            <button type="button" class="row-action is-danger tooltip-host" data-tooltip="حذف"><i data-lucide="trash-2"></i></button>
+            <button type="button" class="icon-btn tooltip-host" data-tooltip="اعلان‌ها"><i data-lucide="bell"></i></button>
+          </div>
+        </div>
+
+        <!-- نشان‌ها و چیپ‌ها -->
+        <div class="card mb-3">
+          <div class="card-head"><h3>نشان‌ها و چیپ‌ها</h3></div>
+          <div class="flex-row mb-2">
+            <span class="badge is-primary">اصلی</span>
+            <span class="badge is-success"><span class="badge-dot"></span> فعال</span>
+            <span class="badge is-warning"><i data-lucide="clock"></i> در انتظار</span>
+            <span class="badge is-danger"><span class="badge-dot"></span> غیرفعال</span>
+            <span class="badge is-info">اطلاع</span>
+            <span class="badge is-neutral">بی‌طرف</span>
+            <span class="badge is-outline-primary">خط‌دار</span>
+          </div>
+          <div class="flex-row">
+            <span class="chip">برچسب ساده <button type="button" aria-label="حذف"><i data-lucide="x"></i></button></span>
+            <span class="chip">دندان‌پزشکی <button type="button" aria-label="حذف"><i data-lucide="x"></i></button></span>
+            <span class="chip is-active">فیلتر فعال</span>
+          </div>
+        </div>
+
+        <!-- هشدارها -->
+        <div class="card mb-3">
+          <div class="card-head"><h3>هشدارها</h3></div>
+          <div class="alert is-info">
+            <i data-lucide="info"></i>
+            <div>
+              <p class="alert-title">هشدار اطلاع‌رسانی</p>
+              <p class="alert-text">متن نمونهٔ هشدار اطلاع‌رسانی برای کاربر.</p>
+            </div>
+            <button type="button" class="alert-close" aria-label="بستن"><i data-lucide="x"></i></button>
+          </div>
+          <div class="alert is-success">
+            <i data-lucide="circle-check"></i>
+            <div>
+              <p class="alert-title">عملیات موفق</p>
+              <p class="alert-text">تغییرات با موفقیت ذخیره شد.</p>
+            </div>
+            <button type="button" class="alert-close" aria-label="بستن"><i data-lucide="x"></i></button>
+          </div>
+          <div class="alert is-warning">
+            <i data-lucide="triangle-alert"></i>
+            <div>
+              <p class="alert-title">هشدار</p>
+              <p class="alert-text">ظرفیت ذخیره‌سازی در حال تکمیل است.</p>
+            </div>
+            <button type="button" class="alert-close" aria-label="بستن"><i data-lucide="x"></i></button>
+          </div>
+          <div class="alert is-danger mb-0">
+            <i data-lucide="circle-x"></i>
+            <div>
+              <p class="alert-title">خطا</p>
+              <p class="alert-text">ذخیرهٔ تغییرات ناموفق بود؛ دوباره تلاش کنید.</p>
+            </div>
+            <button type="button" class="alert-close" aria-label="بستن"><i data-lucide="x"></i></button>
+          </div>
+        </div>
+
+        <!-- آواتارها -->
+        <div class="card mb-3">
+          <div class="card-head"><h3>آواتارها</h3></div>
+          <div class="flex-row mb-2">
+            <span class="avatar is-sm">ا م</span>
+            <span class="avatar">س خ</span>
+            <span class="avatar is-lg">م ر</span>
+            <span class="avatar is-xl">ز ح</span>
+          </div>
+          <div class="avatar-stack">
+            <span class="avatar is-sm">ا م</span>
+            <span class="avatar is-sm">س خ</span>
+            <span class="avatar is-sm">م ر</span>
+            <span class="avatar is-sm">+۵</span>
+          </div>
+        </div>
+
+        <!-- نوار پیشرفت و بارگذاری -->
+        <div class="card mb-3">
+          <div class="card-head"><h3>پیشرفت و بارگذاری</h3></div>
+          <div class="grid grid-2">
+            <div>
+              <div class="progress mb-2"><span class="progress-bar" style="width: 65%;"></span></div>
+              <div class="progress is-success mb-2"><span class="progress-bar" style="width: 90%;"></span></div>
+              <div class="progress is-warning mb-2"><span class="progress-bar" style="width: 45%;"></span></div>
+              <div class="progress is-danger"><span class="progress-bar" style="width: 25%;"></span></div>
+            </div>
+            <div class="flex-row" style="align-items: center; gap: 1.5rem;">
+              <span class="spinner" role="status" aria-label="در حال بارگذاری"></span>
+              <div style="flex: 1;">
+                <div class="skeleton mb-1" style="height: 14px; width: 70%;"></div>
+                <div class="skeleton" style="height: 14px; width: 45%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- تب‌ها -->
+        <div class="card mb-3" data-tabs>
+          <div class="card-head"><h3>تب‌ها</h3></div>
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn is-active" data-tab-target="tab-general" role="tab" aria-selected="true"><i data-lucide="settings"></i> عمومی</button>
+            <button type="button" class="tab-btn" data-tab-target="tab-security" role="tab" aria-selected="false"><i data-lucide="shield"></i> امنیت</button>
+            <button type="button" class="tab-btn" data-tab-target="tab-notify" role="tab" aria-selected="false"><i data-lucide="bell"></i> اعلان‌ها</button>
+          </div>
+          <div class="tab-panel is-active" data-tab-panel="tab-general">
+            <p class="text-sm">محتوای تب عمومی — این پنل با کلاس <span class="ltr-nums">.is-active</span> نمایش داده می‌شود.</p>
+          </div>
+          <div class="tab-panel" data-tab-panel="tab-security">
+            <p class="text-sm">محتوای تب امنیت — مثلاً گزینه‌های ورود دو مرحله‌ای.</p>
+          </div>
+          <div class="tab-panel" data-tab-panel="tab-notify">
+            <p class="text-sm">محتوای تب اعلان‌ها — کانال‌های اطلاع‌رسانی.</p>
+          </div>
+        </div>
+
+        <!-- آکاردئون -->
+        <div class="card mb-3">
+          <div class="card-head"><h3>آکاردئون</h3></div>
+          <div class="accordion">
+            <div class="acc-item">
+              <button type="button" class="acc-head" aria-expanded="true">
+                <i data-lucide="help-circle"></i>
+                چطور تم تاریک را فعال کنم؟
+                <i data-lucide="chevron-down" class="acc-chevron"></i>
+              </button>
+              <div class="acc-body" style="max-height: 200px;">
+                <div class="acc-body-inner">
+                  از دکمهٔ خورشید/ماه در نوار بالا استفاده کنید. انتخاب شما در مرورگر ذخیره می‌شود و دفعهٔ بعد هم اعمال می‌شود.
+                </div>
+              </div>
+            </div>
+            <div class="acc-item">
+              <button type="button" class="acc-head" aria-expanded="false">
+                <i data-lucide="help-circle"></i>
+                آیا قالب با بوت‌استرپ یا تیلویند ساخته شده؟
+                <i data-lucide="chevron-down" class="acc-chevron"></i>
+              </button>
+              <div class="acc-body">
+                <div class="acc-body-inner">
+                  خیر؛ CSS قالب کاملاً مستقل است و فقط از متغیرهای CSS استفاده می‌کند. برای یک‌پارچه‌سازی با هر فریم‌ورکی کافی است فایل admin.css اضافه شود.
+                </div>
+              </div>
+            </div>
+            <div class="acc-item">
+              <button type="button" class="acc-head" aria-expanded="false">
+                <i data-lucide="help-circle"></i>
+                فونت قالب چیست؟
+                <i data-lucide="chevron-down" class="acc-chevron"></i>
+              </button>
+              <div class="acc-body">
+                <div class="acc-body-inner">
+                  یکان‌بخ (YekanBakh FaNum) که به‌صورت محلی بارگذاری می‌شود و ارقام را فارسی نمایش می‌دهد.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- مودال‌ها و توست‌ها -->
+        <div class="card mb-3">
+          <div class="card-head"><h3>مودال‌ها و پیام‌های شناور</h3></div>
+          <div class="flex-row">
+            <button type="button" class="btn btn-primary" data-modal-open="components-modal">باز کردن مودال</button>
+            <button type="button" class="btn btn-primary-outline" data-modal-open="components-modal-lg">مودال بزرگ</button>
+            <button type="button" class="btn btn-success btn-sm" data-toast="success" data-toast-title="عملیات موفق" data-toast-text="تغییرات ذخیره شد.">توست موفق</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" data-toast="danger" data-toast-title="خطا" data-toast-text="عملیات ناموفق بود.">توست خطا</button>
+            <button type="button" class="btn btn-soft btn-sm" data-toast="warning" data-toast-title="هشدار" data-toast-text="ظرفیت رو به اتمام است.">توست هشدار</button>
+            <button type="button" class="btn btn-outline btn-sm" data-toast="info" data-toast-title="اطلاع" data-toast-text="یک رویداد جدید ثبت شد.">توست اطلاع</button>
+          </div>
+        </div>
+
+        <!-- حالت خالی -->
+        <div class="card mb-3">
+          <div class="card-head"><h3>حالت خالی</h3></div>
+          <div class="empty-state">
+            <span class="empty-icon"><i data-lucide="inbox"></i></span>
+            <h3>هنوز موردی ثبت نشده است</h3>
+            <p>اولین رکورد را بسازید تا اینجا نمایش داده شود.</p>
+            <button type="button" class="btn btn-primary btn-sm mt-2"><i data-lucide="plus"></i> افزودن اولین مورد</button>
+          </div>
+        </div>
+
+        <!-- پیجر -->
+        <div class="card mb-3">
+          <div class="card-head">
+            <div>
+              <h3>پیجر</h3>
+              <p class="text-sm mb-0">همان الگوی قالب مرجع: تعداد کل + اندازهٔ صفحه + «صفحهٔ X از Y» + قبلی/بعدی.</p>
+            </div>
+          </div>
+          <div class="pager-row" style="margin-top: 0;">
+            <div class="pager-meta">
+              <span>تعداد کل: <strong>۳۸</strong></span>
+              <select class="page-size-select" aria-label="تعداد در هر صفحه">
+                <option selected>۵ در هر صفحه</option>
+                <option>۱۰ در هر صفحه</option>
+                <option>۱۵ در هر صفحه</option>
+                <option>۲۰ در هر صفحه</option>
+              </select>
+            </div>
+            <div class="pager-nav">
+              <button type="button" class="pager-btn" disabled><i data-lucide="arrow-right"></i> قبلی</button>
+              <span>صفحه <strong>۲</strong> از <strong>۸</strong></span>
+              <button type="button" class="pager-btn">بعدی <i data-lucide="arrow-left"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- انتخابگر موجودیت -->
+        <div class="card mb-3">
+          <div class="card-head">
+            <div>
+              <h3>انتخابگر موجودیت</h3>
+              <p class="text-sm mb-0">مثل مودال جستجوی مرجع: جستجوی زندهٔ داخل مودال و درج مقدار انتخاب‌شده در فیلد.</p>
+            </div>
+          </div>
+          <div class="grid grid-2">
+            <div class="field">
+              <label class="field-label" for="pick-target">کاربر انتخاب‌شده</label>
+              <div class="input-group has-btn-end">
+                <input class="field-control" id="pick-target" type="text" readonly placeholder="برای انتخاب کلیک کنید…">
+                <button type="button" class="group-btn" data-modal-open="picker-modal" aria-label="انتخاب کاربر"><i data-lucide="search"></i></button>
+              </div>
+              <p class="field-hint">الگوی <span class="ltr-nums">data-picker-target</span> روی مودال است و مقدار در همین فیلد می‌نشیند.</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="pick-target-2">مقصد دوم (اختیاری)</label>
+              <input class="field-control" id="pick-target-2" type="text" readonly placeholder="خالی — برای نمونهٔ دوم">
+              <p class="field-hint">هر مودال انتخابگر فقط یک مقصد دارد؛ برای دو مقصد دو مودال بسازید.</p>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- ============ MODALS ============ -->
+    <div class="modal-overlay" data-modal-id="components-modal" role="dialog" aria-modal="true" aria-labelledby="comp-modal-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <span class="modal-icon"><i data-lucide="sparkles"></i></span>
+          <h3 id="comp-modal-title">مودال نمونه</h3>
+          <button type="button" class="modal-close" data-modal-close aria-label="بستن"><i data-lucide="x"></i></button>
+        </div>
+        <p class="text-sm">این یک مودال نمونه است. با کلید Esc یا کلیک روی پس‌زمینه بسته می‌شود و فوکوس پس از بستن به دکمهٔ بازکننده برمی‌گردد.</p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-modal-close>بستن</button>
+          <button type="button" class="btn btn-primary" data-modal-close data-toast="success" data-toast-title="انجام شد" data-toast-text="عملیات نمونه انجام شد.">تأیید</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" data-modal-id="components-modal-lg" role="dialog" aria-modal="true" aria-labelledby="comp-modal-lg-title">
+      <div class="modal-card modal-lg">
+        <div class="modal-head">
+          <span class="modal-icon"><i data-lucide="layers"></i></span>
+          <h3 id="comp-modal-lg-title">مودال بزرگ</h3>
+          <button type="button" class="modal-close" data-modal-close aria-label="بستن"><i data-lucide="x"></i></button>
+        </div>
+        <div class="field">
+          <label class="field-label" for="lg-field">فیلد نمونه داخل مودال</label>
+          <input class="field-control" id="lg-field" type="text" placeholder="مقدار…">
+        </div>
+        <p class="text-sm">مودال بزرگ برای فرم‌های چند فیلدی مناسب است.</p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-modal-close>بستن</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ ENTITY PICKER MODAL ============ -->
+    <div class="modal-overlay" data-modal-id="picker-modal" data-picker-target="#pick-target" role="dialog" aria-modal="true" aria-labelledby="picker-modal-title">
+      <div class="modal-card modal-sm">
+        <div class="modal-head">
+          <span class="modal-icon"><i data-lucide="user-search"></i></span>
+          <h3 id="picker-modal-title">انتخاب کاربر</h3>
+          <button type="button" class="modal-close" data-modal-close aria-label="بستن"><i data-lucide="x"></i></button>
+        </div>
+        <div class="input-group has-icon-start" style="margin-bottom: 0.9rem;">
+          <span class="group-icon"><i data-lucide="search"></i></span>
+          <input type="search" class="field-control" placeholder="جستجوی نام یا نقش…" data-picker-search aria-label="جستجوی کاربر">
+        </div>
+        <div class="picker-list" role="listbox" aria-label="فهرست کاربران">
+          <button type="button" class="picker-item" data-picker-value="1024" data-picker-label="سارا محمدی">
+            <span class="avatar is-sm">س م</span> سارا محمدی <span class="pi-meta">مدیر محتوا</span>
+          </button>
+          <button type="button" class="picker-item" data-picker-value="1025" data-picker-label="رضا کریمی">
+            <span class="avatar is-sm">ر ک</span> رضا کریمی <span class="pi-meta">پشتیبان</span>
+          </button>
+          <button type="button" class="picker-item" data-picker-value="1026" data-picker-label="مریم احمدی">
+            <span class="avatar is-sm">م ا</span> مریم احمدی <span class="pi-meta">کارشناس فروش</span>
+          </button>
+          <button type="button" class="picker-item" data-picker-value="1027" data-picker-label="علی نیک‌پور">
+            <span class="avatar is-sm">ع ن</span> علی نیک‌پور <span class="pi-meta">مشتری</span>
+          </button>
+          <button type="button" class="picker-item" data-picker-value="1028" data-picker-label="زهرا حسینی">
+            <span class="avatar is-sm">ز ح</span> زهرا حسینی <span class="pi-meta">مشتری</span>
+          </button>
+          <button type="button" class="picker-item" data-picker-value="1029" data-picker-label="حسین قاسمی">
+            <span class="avatar is-sm">ح ق</span> حسین قاسمی <span class="pi-meta">حسابدار</span>
+          </button>
+        </div>
+        <p class="picker-empty hidden">موردی با این عبارت پیدا نشد.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/lucide/lucide.min.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

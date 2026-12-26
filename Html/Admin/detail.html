@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>جزئیات رکورد | پنل مدیریت</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+
+<body data-admin-page="detail">
+  <div class="app-shell">
+    <div class="app-main">
+
+      <main class="page-content">
+
+        <div class="page-head">
+          <div>
+            <h1>جزئیات رکورد</h1>
+            <nav aria-label="مسیر صفحه">
+              <ol class="breadcrumb-list">
+                <li class="breadcrumb-item"><a href="index.html">پنل مدیریت</a></li>
+                <li class="breadcrumb-item"><a href="table.html">فهرست داده‌ها</a></li>
+                <li class="breadcrumb-item active" aria-current="page">رکورد #۱۰۲۴</li>
+              </ol>
+            </nav>
+          </div>
+          <div class="flex-row">
+            <a href="table.html" class="btn btn-outline btn-sm"><i data-lucide="arrow-right"></i> بازگشت به فهرست</a>
+            <button type="button" class="btn btn-primary btn-sm" data-modal-open="edit-record-modal"><i data-lucide="pencil"></i> ویرایش رکورد</button>
+          </div>
+        </div>
+
+        <!-- خلاصهٔ رکورد -->
+        <div class="card mb-3">
+          <div class="flex-row">
+            <span class="avatar is-xl">س م</span>
+            <div class="spacer">
+              <h2 class="mb-0">سارا محمدی</h2>
+              <p class="text-sm mb-0">شناسهٔ رکورد: <span class="ltr-nums">#1024</span></p>
+              <div class="flex-row mt-1" style="gap: 0.5rem;">
+                <span class="badge is-success"><span class="badge-dot"></span> فعال</span>
+                <span class="badge is-neutral">ثبت‌شده در ۱۴۰۴/۰۸/۰۲</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-danger-soft btn-sm" data-modal-open="delete-modal">
+              <i data-lucide="trash-2"></i> حذف رکورد
+            </button>
+          </div>
+        </div>
+
+        <!-- اطلاعات اصلی -->
+        <div class="card mb-3">
+          <div class="card-head">
+            <div>
+              <h3>اطلاعات اصلی</h3>
+              <p class="text-sm mb-0">خلاصهٔ فیلدهای این رکورد — در پروژهٔ واقعی از سرور پر می‌شود.</p>
+            </div>
+          </div>
+          <div class="kv-grid">
+            <div class="kv-item">
+              <p class="kv-label">نام و نام خانوادگی</p>
+              <p class="kv-value">سارا محمدی</p>
+            </div>
+            <div class="kv-item">
+              <p class="kv-label">شمارهٔ همراه</p>
+              <p class="kv-value">۰۹۱۲۳۴۵۶۷۸۹</p>
+            </div>
+            <div class="kv-item">
+              <p class="kv-label">ایمیل</p>
+              <p class="kv-value ltr-nums" style="font-weight: 400;">sara@example.com</p>
+            </div>
+            <div class="kv-item">
+              <p class="kv-label">نقش</p>
+              <p class="kv-value">مدیر محتوا</p>
+            </div>
+            <div class="kv-item">
+              <p class="kv-label">وضعیت</p>
+              <p class="kv-value"><span class="badge is-success"><span class="badge-dot"></span> فعال</span></p>
+            </div>
+            <div class="kv-item">
+              <p class="kv-label">تاریخ عضویت</p>
+              <p class="kv-value">۱۴۰۴/۰۸/۰۲</p>
+            </div>
+            <div class="kv-item">
+              <p class="kv-label">آخرین ورود</p>
+              <p class="kv-value">امروز، ۰۹:۱۲</p>
+            </div>
+            <div class="kv-item">
+              <p class="kv-label">یادداشت</p>
+              <p class="kv-value" style="font-weight: 400;">مورد نمونه برای نمایش چیدمان رکورد.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <!-- فعالیت‌های اخیر -->
+          <div class="card">
+            <div class="card-head">
+              <h3>فعالیت‌های این رکورد</h3>
+              <span class="badge is-primary">۴ رویداد</span>
+            </div>
+            <div class="timeline">
+              <div class="timeline-item">
+                <p class="mb-0 text-1 text-bold text-sm">ویرایش اطلاعات</p>
+                <p class="text-xs mb-0">تغییر نقش از «کارشناس» به «مدیر محتوا»</p>
+                <span class="tl-time">امروز، ۱۰:۲۴ — اکبر محمدی</span>
+              </div>
+              <div class="timeline-item">
+                <p class="mb-0 text-1 text-bold text-sm">ورود موفق</p>
+                <p class="text-xs mb-0">از مرورگر کروم، ویندوز</p>
+                <span class="tl-time">امروز، ۰۹:۱۲</span>
+              </div>
+              <div class="timeline-item is-muted">
+                <p class="mb-0 text-1 text-bold text-sm">ساخت رکورد</p>
+                <p class="text-xs mb-0">ثبت اولیه توسط اکبر محمدی</p>
+                <span class="tl-time">۱۴۰۴/۰۸/۰۲</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ناحیهٔ خطر -->
+          <div class="card">
+            <div class="card-head">
+              <h3 class="text-danger">ناحیهٔ خطر</h3>
+            </div>
+            <p class="text-sm">عملیات این بخش برگشت‌ناپذیر هستند. قبل از حذف، از صحت رکورد مطمئن شوید.</p>
+            <div class="flex-row mt-2">
+              <button type="button" class="btn btn-danger-soft" data-modal-open="delete-modal"><i data-lucide="trash-2"></i> حذف رکورد</button>
+              <button type="button" class="btn btn-outline" data-toast="warning" data-toast-title="غیرفعال شد" data-toast-text="رکورد نمونه غیرفعال شد.">
+                <i data-lucide="user-x"></i> غیرفعال‌سازی
+              </button>
+            </div>
+            <div class="card-foot">
+              <span class="text-xs text-3">در قالب مرجع هر رکورد صفحهٔ جزئیات مشابهی دارد؛ همین چیدمان را برای همهٔ ماژول‌ها بازاستفاده کنید.</span>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- ============ EDIT MODAL ============ -->
+    <div class="modal-overlay" data-modal-id="edit-record-modal" role="dialog" aria-modal="true" aria-labelledby="edit-record-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <span class="modal-icon"><i data-lucide="pencil"></i></span>
+          <h3 id="edit-record-title">ویرایش رکورد</h3>
+          <button type="button" class="modal-close" data-modal-close aria-label="بستن"><i data-lucide="x"></i></button>
+        </div>
+        <div class="field">
+          <label class="field-label" for="er-name">نام و نام خانوادگی <span class="req">*</span></label>
+          <input class="field-control" id="er-name" type="text" value="سارا محمدی">
+        </div>
+        <div class="field">
+          <label class="field-label" for="er-role">نقش</label>
+          <select class="field-control" id="er-role">
+            <option selected>مدیر محتوا</option>
+            <option>کارشناس</option>
+            <option>پشتیبان</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-modal-close>انصراف</button>
+          <button type="button" class="btn btn-primary" data-modal-close data-toast="success" data-toast-title="ذخیره شد" data-toast-text="تغییرات نمونه ذخیره شد.">ذخیره</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ DELETE MODAL ============ -->
+    <div class="modal-overlay" data-modal-id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="modal-card modal-sm">
+        <div class="modal-head">
+          <span class="modal-icon" style="background: var(--danger-soft); color: var(--danger);"><i data-lucide="triangle-alert"></i></span>
+          <h3 id="delete-modal-title">حذف رکورد</h3>
+          <button type="button" class="modal-close" data-modal-close aria-label="بستن"><i data-lucide="x"></i></button>
+        </div>
+        <p class="text-sm">آیا از حذف این رکورد مطمئن هستید؟ این عمل قابل بازگشت نیست.</p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-modal-close>انصراف</button>
+          <button type="button" class="btn btn-danger" data-modal-close data-toast="danger" data-toast-title="حذف شد" data-toast-text="رکورد نمونه حذف شد.">حذف کن</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/lucide/lucide.min.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

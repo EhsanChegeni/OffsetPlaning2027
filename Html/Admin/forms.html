@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>فرم‌ها و ورودی‌ها | پنل مدیریت</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+
+<body data-admin-page="forms">
+  <div class="app-shell">
+    <div class="app-main">
+
+      <main class="page-content">
+
+        <div class="page-head">
+          <div>
+            <h1>فرم‌ها و ورودی‌ها</h1>
+            <nav aria-label="مسیر صفحه">
+              <ol class="breadcrumb-list">
+                <li class="breadcrumb-item"><a href="index.html">پنل مدیریت</a></li>
+                <li class="breadcrumb-item active" aria-current="page">فرم‌ها و ورودی‌ها</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+
+        <div class="alert is-warning">
+          <i data-lucide="info"></i>
+          <div>
+            <p class="alert-title">راهنمای استفاده</p>
+            <p class="alert-text">هر ورودی درون <span class="ltr-nums">.field > .field-label + .field-control</span> می‌نشیند. حالت خطا با کلاس <span class="ltr-nums">.has-error</span> و موفقیت با <span class="ltr-nums">.has-success</span> روی .field فعال می‌شود.</p>
+          </div>
+          <button type="button" class="alert-close" aria-label="بستن"><i data-lucide="x"></i></button>
+        </div>
+
+        <!-- فیلدهای متنی -->
+        <div class="card mb-3">
+          <div class="card-head"><h3>فیلدهای متنی</h3></div>
+          <div class="grid grid-2">
+            <div class="field">
+              <label class="field-label" for="f-text">متن ساده <span class="req">*</span></label>
+              <input class="field-control" id="f-text" type="text" placeholder="نام کامل">
+              <p class="field-hint">متن راهنما برای کاربر.</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-email">ایمیل</label>
+              <input class="field-control" id="f-email" type="email" placeholder="name@example.com" dir="ltr">
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-url">آدرس سایت</label>
+              <input class="field-control" id="f-url" type="url" placeholder="https://example.com" dir="ltr">
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-tel">تلفن همراه</label>
+              <input class="field-control" id="f-tel" type="tel" inputmode="numeric" placeholder="۰۹۱۲۳۴۵۶۷۸۹">
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-password">رمز عبور</label>
+              <div class="input-group has-btn-end">
+                <input class="field-control" id="f-password" type="password" placeholder="••••••••">
+                <button type="button" class="group-btn" data-password-toggle aria-label="نمایش رمز">
+                  <i data-lucide="eye"></i>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-number">عدد</label>
+              <input class="field-control" id="f-number" type="number" placeholder="۱۲۳۴۵" min="0" max="100000">
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-search">جستجو</label>
+              <div class="input-group has-icon-start">
+                <span class="group-icon"><i data-lucide="search"></i></span>
+                <input class="field-control" id="f-search" type="search" placeholder="جستجو…">
+              </div>
+            </div>
+            <div class="field has-success">
+              <label class="field-label" for="f-valid">مقدار معتبر</label>
+              <input class="field-control" id="f-valid" type="text" value="مقدار تأییدشده">
+              <p class="field-hint">حالت موفقیت — کلاس <span class="ltr-nums">.has-success</span>.</p>
+            </div>
+            <div class="field has-error">
+              <label class="field-label" for="f-invalid">مقدار نامعتبر</label>
+              <input class="field-control" id="f-invalid" type="text" value="مقدار اشتباه">
+              <p class="field-error">این فیلد الزامی است و قالب آن نادرست است.</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-disabled">غیرفعال</label>
+              <input class="field-control" id="f-disabled" type="text" value="قابل ویرایش نیست" disabled>
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-readonly">فقط‌خواندنی</label>
+              <input class="field-control" id="f-readonly" type="text" value="کد پرونده: ۱۰۲۴" readonly>
+            </div>
+          </div>
+        </div>
+
+        <!-- تاریخ و زمان -->
+        <div class="card mb-3">
+          <div class="card-head"><h3>تاریخ و زمان</h3></div>
+          <div class="grid grid-2">
+            <div class="field">
+              <label class="field-label" for="f-date">تاریخ</label>
+              <input class="field-control" id="f-date" type="date">
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-time">زمان</label>
+              <input class="field-control" id="f-time" type="time">
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-datetime">تاریخ و زمان</label>
+              <input class="field-control" id="f-datetime" type="datetime-local">
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-month">ماه</label>
+              <input class="field-control" id="f-month" type="month">
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-week">هفته</label>
+              <input class="field-control" id="f-week" type="week">
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-color">انتخاب رنگ</label>
+              <input class="color-control" id="f-color" type="color" value="#4f46e5">
+            </div>
+          </div>
+        </div>
+
+        <!-- انتخاب‌ها -->
+        <div class="card mb-3">
+          <div class="card-head"><h3>انتخاب‌ها</h3></div>
+          <div class="grid grid-2">
+            <div class="field">
+              <label class="field-label" for="f-select">فهرست کشویی</label>
+              <select class="field-control" id="f-select">
+                <option>گزینهٔ اول</option>
+                <option>گزینهٔ دوم</option>
+                <option>گزینهٔ سوم</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-multiselect">فهرست چند انتخابی</label>
+              <select class="field-control" id="f-multiselect" multiple size="4">
+                <option>گزینهٔ اول</option>
+                <option selected>گزینهٔ دوم</option>
+                <option>گزینهٔ سوم</option>
+                <option selected>گزینهٔ چهارم</option>
+                <option>گزینهٔ پنجم</option>
+              </select>
+              <p class="field-hint">برای چند انتخاب، Ctrl یا Shift را نگه دارید.</p>
+            </div>
+
+            <div>
+              <p class="field-label">چک‌باکس‌ها</p>
+              <label class="check">
+                <input type="checkbox" checked>
+                <span class="box"><i data-lucide="check"></i></span>
+                گزینهٔ انتخاب‌شده
+              </label>
+              <label class="check">
+                <input type="checkbox">
+                <span class="box"><i data-lucide="check"></i></span>
+                گزینهٔ انتخاب‌نشده
+              </label>
+              <label class="check">
+                <input type="checkbox" disabled>
+                <span class="box"><i data-lucide="check"></i></span>
+                <span class="text-3">غیرفعال</span>
+              </label>
+            </div>
+
+            <div>
+              <p class="field-label">دکمه‌های رادیویی</p>
+              <label class="check is-radio">
+                <input type="radio" name="radio-demo" checked>
+                <span class="box"></span>
+                گزینهٔ اول
+              </label>
+              <label class="check is-radio">
+                <input type="radio" name="radio-demo">
+                <span class="box"></span>
+                گزینهٔ دوم
+              </label>
+              <label class="check is-radio">
+                <input type="radio" name="radio-demo" disabled>
+                <span class="box"></span>
+                <span class="text-3">غیرفعال</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- سوییچ‌ها -->
+        <div class="card mb-3">
+          <div class="card-head"><h3>سوییچ (کلید دو وضعیتی)</h3></div>
+          <div class="grid grid-2">
+            <div class="field">
+              <label class="switch">
+                <input type="checkbox" checked>
+                <span class="switch-track"></span>
+                <span>اعلان‌های ایمیلی</span>
+              </label>
+            </div>
+            <div class="field">
+              <label class="switch">
+                <input type="checkbox">
+                <span class="switch-track"></span>
+                <span>حالت تعمیر سایت</span>
+                <span class="switch-off-text">خاموش</span>
+              </label>
+            </div>
+            <div class="field">
+              <label class="switch">
+                <input type="checkbox" disabled>
+                <span class="switch-track"></span>
+                <span class="text-3">سوییچ غیرفعال</span>
+              </label>
+            </div>
+            <div class="field">
+              <label class="switch">
+                <input type="checkbox" checked disabled>
+                <span class="switch-track"></span>
+                <span class="text-3">سوییچ غیرفعال روشن</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- ورودی‌های پیشرفته -->
+        <div class="card mb-3">
+          <div class="card-head"><h3>ورودی‌های پیشرفته</h3></div>
+          <div class="grid grid-2">
+            <div class="field">
+              <label class="field-label" for="f-range">اسلایدر</label>
+              <input class="range-control" id="f-range" type="range" min="0" max="100" value="40">
+              <p class="field-hint">مقدار فعلی: ۴۰</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-append">افزودن واحد</label>
+              <div class="input-append">
+                <input class="field-control" id="f-append" type="number" value="2500">
+                <span class="append-text">هزار تومان</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-otp">کد تأیید</label>
+              <div class="otp-row">
+                <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="رقم اول">
+                <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="رقم دوم">
+                <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="رقم سوم">
+                <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="رقم چهارم">
+                <input class="otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="رقم پنجم">
+              </div>
+              <p class="field-hint text-center">پشتیبانی از paste و حرکت خودکار بین خانه‌ها.</p>
+            </div>
+            <div>
+              <p class="field-label">آپلود فایل</p>
+              <label class="file-drop">
+                <input type="file" multiple>
+                <i data-lucide="cloud-upload"></i>
+                <span class="file-drop-title">فایل را بکشید و رها کنید</span>
+                <span class="file-drop-hint">یا برای انتخاب کلیک کنید — حداکثر ۱۰ مگابایت</span>
+              </label>
+              <div class="file-list"></div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="f-textarea">متن بلند با شمارنده</label>
+              <textarea class="field-control" id="f-textarea" maxlength="300" placeholder="توضیحات…" data-counter="#f-counter"></textarea>
+              <p class="char-count" id="f-counter"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ویرایشگر متن -->
+        <div class="card mb-3">
+          <div class="card-head">
+            <div>
+              <h3>ویرایشگر متن</h3>
+              <p class="text-sm mb-0">ویرایشگر نمونهٔ قالب با محتوای قابل ویرایش (contentEditable) — مناسب بدنهٔ مقاله‌های بلاگ و آموزش‌ها. در پروژهٔ واقعی می‌توانید آن را با کتابخانهٔ کامل‌تر جایگزین کنید.</p>
+            </div>
+          </div>
+          <div class="editor" data-editor>
+            <div class="editor-toolbar" role="toolbar" aria-label="ابزارهای ویرایشگر">
+              <button type="button" class="editor-btn tooltip-host" data-tooltip="ضخیم" data-cmd="bold" aria-label="ضخیم"><i data-lucide="bold"></i></button>
+              <button type="button" class="editor-btn tooltip-host" data-tooltip="کج" data-cmd="italic" aria-label="کج"><i data-lucide="italic"></i></button>
+              <button type="button" class="editor-btn tooltip-host" data-tooltip="زیرخط" data-cmd="underline" aria-label="زیرخط"><i data-lucide="underline"></i></button>
+              <button type="button" class="editor-btn tooltip-host" data-tooltip="خط‌خورده" data-cmd="strikeThrough" aria-label="خط‌خورده"><i data-lucide="strikethrough"></i></button>
+              <span class="editor-sep" aria-hidden="true"></span>
+              <button type="button" class="editor-btn tooltip-host" data-tooltip="تیتر ۲" data-cmd="formatBlock" data-cmd-arg="h2" aria-label="تیتر ۲"><i data-lucide="heading-2"></i></button>
+              <button type="button" class="editor-btn tooltip-host" data-tooltip="تیتر ۳" data-cmd="formatBlock" data-cmd-arg="h3" aria-label="تیتر ۳"><i data-lucide="heading-3"></i></button>
+              <button type="button" class="editor-btn tooltip-host" data-tooltip="نقل‌قول" data-cmd="formatBlock" data-cmd-arg="blockquote" aria-label="نقل‌قول"><i data-lucide="quote"></i></button>
+              <span class="editor-sep" aria-hidden="true"></span>
+              <button type="button" class="editor-btn tooltip-host" data-tooltip="فهرست نقطه‌ای" data-cmd="insertUnorderedList" aria-label="فهرست نقطه‌ای"><i data-lucide="list"></i></button>
+              <button type="button" class="editor-btn tooltip-host" data-tooltip="فهرست شماره‌ای" data-cmd="insertOrderedList" aria-label="فهرست شماره‌ای"><i data-lucide="list-ordered"></i></button>
+              <button type="button" class="editor-btn tooltip-host" data-tooltip="درج لینک" data-cmd="createLink" aria-label="درج لینک"><i data-lucide="link-2"></i></button>
+              <span class="editor-sep" aria-hidden="true"></span>
+              <button type="button" class="editor-btn tooltip-host" data-tooltip="پاک کردن قالب" data-cmd="removeFormat" aria-label="پاک کردن قالب"><i data-lucide="erase"></i></button>
+            </div>
+            <div class="editor-area" contenteditable="true" data-placeholder="متن را اینجا بنویسید…" spellcheck="false">
+              <h2>نمونهٔ متن قالب‌بندی‌شده</h2>
+              <p>این یک <strong>پاراگراف نمونه</strong> است؛ بخشی از آن <em>کج</em> و بخشی دیگر <u>زیرخط‌دار</u> نوشته شده است. متن را می‌توانید مستقیم ویرایش کنید.</p>
+              <blockquote>این یک نقل‌قول نمونه است — مثلاً جمله‌ای از مقاله یا توصیهٔ پزشک.</blockquote>
+              <ul>
+                <li>مورد اول فهرست</li>
+                <li>مورد دوم فهرست</li>
+              </ul>
+            </div>
+            <div class="editor-foot">
+              <span class="text-xs text-3">دستورات با <span class="ltr-nums">document.execCommand</span> اجرا می‌شوند؛ خروجی را می‌توانید با <span class="ltr-nums">.editor-area.innerHTML</span> به سرور بفرستید.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- دکمه‌های فرم -->
+        <div class="card">
+          <div class="card-head"><h3>دکمه‌های فرم</h3></div>
+          <div class="flex-row">
+            <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> ذخیرهٔ تغییرات</button>
+            <button type="reset" class="btn btn-outline">انصراف</button>
+            <button type="button" class="btn btn-danger-soft"><i data-lucide="trash-2"></i> حذف</button>
+            <button type="button" class="btn btn-primary" data-loading-demo>ذخیره با لودینگ</button>
+            <button type="button" class="btn btn-primary" disabled>غیرفعال</button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/vendor/lucide/lucide.min.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>داشبورد | پنل مدیریت</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+
+<body data-admin-page="dashboard">
+  <div class="app-shell">
+    <div class="app-main">
+
+      <main class="page-content">
+
+        <div class="page-head">
+          <div>
+            <h1>داشبورد</h1>
+            <nav aria-label="مسیر صفحه">
+              <ol class="breadcrumb-list">
+                <li class="breadcrumb-item"><a href="index.html">پنل مدیریت</a></li>
+                <li class="breadcrumb-item active" aria-current="page">داشبورد</li>
+              </ol>
+            </nav>
+          </div>
+          <div class="flex-row">
+            <button type="button" class="btn btn-outline btn-sm"><i data-lucide="download"></i> خروجی اکسل</button>
+            <button type="button" class="btn btn-primary btn-sm" data-modal-open="demo-modal"><i data-lucide="plus"></i> ثبت مورد جدید</button>
+          </div>
+        </div>
+
+        <!-- dash cards (سبک داشبورد مرجع) -->
+        <div class="dash-grid mb-3">
+          <a href="table.html" class="dash-card">
+            <span class="dash-thumb" style="background: var(--primary);"><i data-lucide="calendar-days"></i></span>
+            <span class="dash-body">
+              <h3 class="dash-title">نوبت‌های امروز</h3>
+              <p class="dash-value">۱۲</p>
+              <p class="dash-sub">تأییدشده: <strong>۹</strong> | در انتظار: <strong>۳</strong></p>
+            </span>
+          </a>
+          <a href="table.html" class="dash-card">
+            <span class="dash-thumb" style="background: var(--warning);"><i data-lucide="hourglass"></i></span>
+            <span class="dash-body">
+              <h3 class="dash-title">نوبت‌های در انتظار تأیید</h3>
+              <p class="dash-value">۵</p>
+              <p class="dash-sub">قدیمی‌ترین درخواست: <strong>۲ ساعت پیش</strong></p>
+            </span>
+          </a>
+          <a href="table.html" class="dash-card">
+            <span class="dash-thumb" style="background: var(--success);"><i data-lucide="users"></i></span>
+            <span class="dash-body">
+              <h3 class="dash-title">مراجعان ثبت‌شده</h3>
+              <p class="dash-value">۲٬۴۸۰</p>
+              <p class="dash-sub">ثبت‌شده در ماه جاری: <strong>۸۶</strong></p>
+            </span>
+          </a>
+          <a href="table.html" class="dash-card">
+            <span class="dash-thumb" style="background: var(--info);"><i data-lucide="mails"></i></span>
+            <span class="dash-body">
+              <h3 class="dash-title">پیام‌های خوانده‌نشده</h3>
+              <p class="dash-value">۷</p>
+              <p class="dash-sub">از فرم تماس سایت</p>
+            </span>
+          </a>
+          <a href="table.html" class="dash-card">
+            <span class="dash-thumb" style="background: var(--danger);"><i data-lucide="message-square-quote"></i></span>
+            <span class="dash-body">
+              <h3 class="dash-title">نظرات در انتظار تأیید</h3>
+              <p class="dash-value">۴</p>
+              <p class="dash-sub">بخش بلاگ سایت</p>
+            </span>
+          </a>
+        </div>
+
+        <!-- chart -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>خلاصهٔ عملکرد هفتگی</h3>
+              <p class="text-sm mb-0">نمودار نمونه با CSS خالص — در پروژهٔ خود با کتابخانهٔ نمودار جایگزین کنید.</p>
+            </div>
+            <div class="segmented" role="group" aria-label="بازهٔ نمودار">
+              <button type="button" class="is-active">هفته</button>
+              <button type="button">ماه</button>
+              <button type="button">سال</button>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; height: 220px; padding-top: 1rem;">
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: center;">
+              <div style="height: 45%; background: var(--primary); border-radius: 8px 8px 4px 4px; opacity: 0.55;"></div><span class="text-xs">ش</span>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: center;">
+              <div style="height: 70%; background: var(--primary); border-radius: 8px 8px 4px 4px; opacity: 0.55;"></div><span class="text-xs">ی</span>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: center;">
+              <div style="height: 55%; background: var(--primary); border-radius: 8px 8px 4px 4px; opacity: 0.55;"></div><span class="text-xs">د</span>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: center;">
+              <div style="height: 88%; background: var(--primary); border-radius: 8px 8px 4px 4px;"></div><span class="text-xs text-bold">س</span>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: center;">
+              <div style="height: 62%; background: var(--primary); border-radius: 8px 8px 4px 4px; opacity: 0.55;"></div><span class="text-xs">چ</span>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: center;">
+              <div style="height: 75%; background: var(--primary); border-radius: 8px 8px 4px 4px; opacity: 0.55;"></div><span class="text-xs">پ</span>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: center;">
+              <div style="height: 35%; background: var(--primary); border-radius: 8px 8px 4px 4px; opacity: 0.55;"></div><span class="text-xs">ج</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-2 mt-3">
+          <div class="card">
+            <div class="card-head">
+              <h3>رویدادهای اخیر</h3>
+              <a href="table.html" class="text-sm">مشاهدهٔ همه</a>
+            </div>
+            <div class="timeline">
+              <div class="timeline-item">
+                <p class="mb-0 text-1 text-bold text-sm">ورود موفق به سیستم</p>
+                <p class="text-xs mb-0">اکبر محمدی از آی‌پی ۱۹۲.۱۶۸.۱.۲</p>
+                <span class="tl-time">امروز، ۰۹:۱۲</span>
+              </div>
+              <div class="timeline-item">
+                <p class="mb-0 text-1 text-bold text-sm">به‌روزرسانی تنظیمات</p>
+                <p class="text-xs mb-0">تغییر «سقف درخواست روزانه» به ۱۰</p>
+                <span class="tl-time">امروز، ۰۸:۴۵</span>
+              </div>
+              <div class="timeline-item is-muted">
+                <p class="mb-0 text-1 text-bold text-sm">پشتیبان‌گیری شبانه</p>
+                <p class="text-xs mb-0">حجم ۲.۴ گیگابایت — موفق</p>
+                <span class="tl-time">دیروز، ۲۳:۰۰</span>
+              </div>
+              <div class="timeline-item is-muted">
+                <p class="mb-0 text-1 text-bold text-sm">کاربر جدید</p>
+                <p class="text-xs mb-0">سارا محمدی با نقش «کارشناس»</p>
+                <span class="tl-time">دیروز، ۱۸:۳۰</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>وضعیت وظایف</h3>
+              <span class="badge is-primary">۴ از ۶</span>
+            </div>
+
+            <div class="flex-row" style="justify-content: space-between;">
+              <span class="text-sm text-1">پشتیبان‌گیری داده‌ها</span>
+              <span class="text-xs text-3 ltr-nums">۱۰۰٪</span>
+            </div>
+            <div class="progress is-success mb-2"><span class="progress-bar" style="width: 100%;"></span></div>
+
+            <div class="flex-row" style="justify-content: space-between;">
+              <span class="text-sm text-1">مهاجرت پایگاه داده</span>
+              <span class="text-xs text-3 ltr-nums">۷۵٪</span>
+            </div>
+            <div class="progress mb-2"><span class="progress-bar" style="width: 75%;"></span></div>
+
+            <div class="flex-row" style="justify-content: space-between;">
+              <span class="text-sm text-1">به‌روزرسانی وابستگی‌ها</span>
+              <span class="text-xs text-3 ltr-nums">۴۰٪</span>
+            </div>
+            <div class="progress is-warning mb-2"><span class="progress-bar" style="width: 40%;"></span></div>
+
+            <div class="flex-row" style="justify-content: space-between;">
+              <span class="text-sm text-1">بازبینی امنیتی</span>
+              <span class="text-xs text-3 ltr-nums">۱۵٪</span>
+            </div>
+            <div class="progress is-danger"><span class="progress-bar" style="width: 15%;"></span></div>
+
+            <div class="card-foot flex-row" style="justify-content: space-between;">
+              <span class="text-xs text-3">آخرین هم‌گام‌سازی: ۵ دقیقه پیش</span>
+              <button type="button" class="btn btn-soft btn-sm" data-loading-demo>
+                <i data-lucide="refresh-ccw"></i> هم‌گام‌سازی
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- ============ DEMO MODAL ============ -->
+    <div class="modal-overlay" data-modal-id="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <span class="modal-icon"><i data-lucide="plus"></i></span>
+          <h3 id="demo-modal-title">ثبت مورد جدید</h3>
+          <button type="button" class="modal-close" data-modal-close aria-label="بستن"><i data-lucide="x"></i></button>
+        </div>
+        <div class="field">
+          <label class="field-label" for="dm-title">عنوان <span class="req">*</span></label>
+          <input class="field-control" id="dm-title" type="text" placeholder="مثلاً گزارش فروش دی">
+        </div>
+        <div class="field">
+          <label class="field-label" for="dm-note">توضیح</label>
+          <textarea class="field-control" id="dm-note" placeholder="اختیاری"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-modal-close>انصراف</button>
+          <button type="button" class="btn btn-primary" data-modal-close data-toast="success" data-toast-title="ثبت شد" data-toast-text="مورد نمونه ثبت شد.">ثبت</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/lucide/lucide.min.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
