@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="OffsetPlaning.Application/OffsetPlaning.Application.csproj" />
+  <Project Path="OffsetPlaning.Domain/OffsetPlaning.Domain.csproj" />
+  <Project Path="OffsetPlaning.Dto/OffsetPlaning.Dto.csproj" />
+  <Project Path="OffsetPlaning.Infrastructure/OffsetPlaning.Infrastructure.csproj" />
+  <Project Path="OffsetPlaning.Services/OffsetPlaning.Services.csproj" />
+  <Project Path="OffsetPlaning/OffsetPlaning.csproj" />
+</Solution>
