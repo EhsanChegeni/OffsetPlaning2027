@@ -1,7 +1,21 @@
 using OffsetPlaning.Components;
+using System.Net;
 
 var builder = WebApplication.CreateBuilder(args);
-
+if (builder.Environment.IsDevelopment())
+{
+    builder.WebHost.ConfigureKestrel((context, options) =>
+    {
+        var host = Dns.GetHostEntry(Dns.GetHostName());
+        if (host.AddressList.Any())
+        {
+            options.Listen(IPAddress.Parse("172.20.25.26"), 7240, listenOptions =>
+            {
+                listenOptions.UseHttps();
+            });
+        }
+    });
+}
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();

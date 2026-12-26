@@ -6,4 +6,13 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Folder Include="Configurations\" />
+    <Folder Include="Constants\" />
+    <Folder Include="DataContext\" />
+    <Folder Include="Repositories\" />
+    <Folder Include="Persistence\Dapper\" />
+    <Folder Include="Persistence\" />
+  </ItemGroup>
+
 </Project>

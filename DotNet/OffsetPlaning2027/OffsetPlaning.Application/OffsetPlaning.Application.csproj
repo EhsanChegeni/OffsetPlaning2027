@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Folder Include="Services\Admin\Commands\" />
+    <Folder Include="Services\Admin\Queries\" />
+  </ItemGroup>
+
 </Project>
