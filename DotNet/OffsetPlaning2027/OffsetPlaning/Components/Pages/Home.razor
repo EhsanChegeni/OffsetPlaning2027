@@ -1,7 +1,102 @@
 ﻿@page "/"
+@inherits PageAuthorizedComponentBase
 
-<PageTitle>Home</PageTitle>
+<PageTitle>داشبورد | برنامه‌ریزی و تولید افست</PageTitle>
 
-<h1>Hello, world!</h1>
+@if (IsAuthorized)
+{
+    <div class="page-head">
+        <div>
+            <h1>داشبورد</h1>
+            <nav aria-label="مسیر صفحه">
+                <ol class="breadcrumb-list">
+                    <li class="breadcrumb-item"><a href="/">برنامه‌ریزی افست</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">داشبورد</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
 
-Welcome to your new app.
+    <div class="alert is-info mb-3">
+        <i data-lucide="info"></i>
+        <span>ساختار پایهٔ نسخهٔ وب آماده است. اتصال صفحات به داده‌های OffsetPlaning و IntegrationDB در گام‌های بعدی مهاجرت انجام می‌شود.</span>
+    </div>
+
+    <div class="dash-grid mb-3">
+        <a href="/Orders" class="dash-card">
+            <span class="dash-thumb" style="background: var(--primary);"><i data-lucide="clipboard-list"></i></span>
+            <span class="dash-body">
+                <h3 class="dash-title">سفارش‌های فروش</h3>
+                <p class="dash-value">—</p>
+                <p class="dash-sub">سفارش‌های باز و در انتظار برنامه‌ریزی</p>
+            </span>
+        </a>
+        <a href="/Technology" class="dash-card">
+            <span class="dash-thumb" style="background: var(--warning);"><i data-lucide="workflow"></i></span>
+            <span class="dash-body">
+                <h3 class="dash-title">تکنولوژی ساخت</h3>
+                <p class="dash-value">—</p>
+                <p class="dash-sub">سفارش‌های بدون تکنولوژی</p>
+            </span>
+        </a>
+        <a href="/Planning" class="dash-card">
+            <span class="dash-thumb" style="background: var(--success);"><i data-lucide="calendar-days"></i></span>
+            <span class="dash-body">
+                <h3 class="dash-title">برنامه‌ریزی</h3>
+                <p class="dash-value">—</p>
+                <p class="dash-sub">برنامه‌های فعال دستگاه‌ها</p>
+            </span>
+        </a>
+        <a href="/Perform" class="dash-card">
+            <span class="dash-thumb" style="background: var(--info);"><i data-lucide="activity"></i></span>
+            <span class="dash-body">
+                <h3 class="dash-title">ثبت عملکرد</h3>
+                <p class="dash-value">—</p>
+                <p class="dash-sub">عملکرد ثبت‌شدهٔ امروز</p>
+            </span>
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h3>وضعیت استقرار</h3>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>بخش</th>
+                        <th>وضعیت</th>
+                        <th>توضیح</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>احراز هویت OpenID</td>
+                        <td><span class="badge is-success">فعال</span></td>
+                        <td>ورود از سامانهٔ جامع آسان سافت با کنترل دسترسی محلی</td>
+                    </tr>
+                    <tr>
+                        <td>ساختار دیتابیس OffsetPlaning</td>
+                        <td><span class="badge is-warning">در انتظار اجرا</span></td>
+                        <td>اسکریپت‌های پوشهٔ IntegrationDB به‌صورت دستی اجرا می‌شوند</td>
+                    </tr>
+                    <tr>
+                        <td>ویوهای IntegrationDB</td>
+                        <td><span class="badge is-warning">در انتظار اجرا</span></td>
+                        <td>ویوهای Tadvin و Integration برای TFMIS آماده شده‌اند</td>
+                    </tr>
+                    <tr>
+                        <td>صفحات عملیاتی</td>
+                        <td><span class="badge">در حال توسعه</span></td>
+                        <td>سفارش‌ها، تکنولوژی، برنامه‌ریزی، عملکرد و گزارش‌ها</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    protected override string PageUrl => "/";
+}

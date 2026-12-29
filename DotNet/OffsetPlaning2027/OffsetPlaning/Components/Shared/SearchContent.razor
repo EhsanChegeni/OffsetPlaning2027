@@ -1,0 +1,16 @@
+@code {
+    [Parameter] public RenderFragment? Body { get; set; }
+    protected bool Visible { get; set; }
+
+    public void ShowSearch(bool visible)
+    {
+        Visible = visible;
+        StateHasChanged();
+    }
+}
+@if (Visible)
+{
+    <div class="mb-3">
+        @Body
+    </div>
+}

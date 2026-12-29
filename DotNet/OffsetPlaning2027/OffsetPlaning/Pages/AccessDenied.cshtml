@@ -1,0 +1,19 @@
+﻿@page
+@model OffsetPlaning.Pages.AccessDeniedModel
+@{
+    Layout = "_LoginLayout";
+    ViewData["Title"] = "عدم دسترسی";
+}
+<div class="auth-card animate-in">
+    <div class="auth-brand">
+        <span class="brand-mark" style="background: var(--warning);"><i data-lucide="lock"></i></span>
+        <h1 style="font-size: 2.2rem; font-weight: 900;">۴۰۳</h1>
+        <h1>به این بخش دسترسی ندارید</h1>
+        <p>حساب شما اجازهٔ ورود به برنامهٔ افست را ندارد، در جدول کاربران برنامه تعریف نشده یا دسترسی آن غیرفعال است. اگر فکر می‌کنید اشتباهی رخ داده، با مدیر سیستم تماس بگیرید.</p>
+    </div>
+    <div class="flex-row" style="justify-content: center;">
+        <a href="/Logout" class="btn btn-primary"><i data-lucide="log-out"></i> خروج و ورود با حساب دیگر</a>
+        <a href="/" class="btn btn-outline"><i data-lucide="layout-dashboard"></i> داشبورد</a>
+    </div>
+    <div class="auth-foot">برنامه‌ریزی و تولید افست — سامانه جامع آسان سافت</div>
+</div>

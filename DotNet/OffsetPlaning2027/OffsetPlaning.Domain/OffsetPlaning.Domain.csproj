@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Interfaces\" />
+    <ProjectReference Include="..\OffsetPlaning.Dto\OffsetPlaning.Dto.csproj" />
   </ItemGroup>
 
 </Project>

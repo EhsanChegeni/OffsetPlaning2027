@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -7,8 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Services\Admin\Commands\" />
-    <Folder Include="Services\Admin\Queries\" />
+    <PackageReference Include="MediatR" Version="13.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OffsetPlaning.Domain\OffsetPlaning.Domain.csproj" />
+    <ProjectReference Include="..\OffsetPlaning.Dto\OffsetPlaning.Dto.csproj" />
   </ItemGroup>
 
 </Project>

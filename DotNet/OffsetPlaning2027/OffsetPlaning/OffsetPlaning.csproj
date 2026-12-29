@@ -7,4 +7,16 @@
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.0" />
+    <PackageReference Include="Blazor.PersianDatePicker" Version="3.7.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OffsetPlaning.Application\OffsetPlaning.Application.csproj" />
+    <ProjectReference Include="..\OffsetPlaning.Dto\OffsetPlaning.Dto.csproj" />
+    <ProjectReference Include="..\OffsetPlaning.Infrastructure\OffsetPlaning.Infrastructure.csproj" />
+    <ProjectReference Include="..\OffsetPlaning.Services\OffsetPlaning.Services.csproj" />
+  </ItemGroup>
+
 </Project>

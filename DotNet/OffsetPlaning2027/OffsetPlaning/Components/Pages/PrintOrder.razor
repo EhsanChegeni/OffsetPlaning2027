@@ -1,0 +1,229 @@
+@page "/Report/PrintOrder"
+@layout PrintLayout
+@inherits PageAuthorizedComponentBase
+@using OffsetPlaning.Dto.Order
+<PageTitle>سفارشنامه تولید محصول افست</PageTitle>
+
+@if (IsAuthorized)
+{
+    <div class="jt-toolbar no-print">
+        <a href="/Orders" class="btn btn-outline btn-sm">
+            <i data-lucide="arrow-right"></i> بازگشت به لیست سفارش‌ها
+        </a>
+        @if (Ticket != null)
+        {
+            <button type="button" class="btn btn-primary btn-sm" @onclick="Print">
+                <i data-lucide="printer"></i> پرینت سفارشنامه
+            </button>
+        }
+    </div>
+
+    @if (Loading)
+    {
+        <div class="page-loading">
+            <span>در حال دریافت سفارشنامه...</span>
+        </div>
+    }
+    else if (Ticket != null)
+    {
+        <article class="jt-paper">
+            <!-- سربرگ -->
+            <header class="jt-header">
+                <div class="jt-brand">
+                    <img src="/TextLogo.png" alt="آسان پک" class="jt-logo" />
+                    <div class="jt-titles">
+                        <h1>سفارشنامه تولید محصول افست</h1>
+                        <div class="jt-print-meta">
+                            <span>تاریخ چاپ: @PrintDate</span>
+                            @if (!string.IsNullOrWhiteSpace(UserName))
+                            {
+                                <span>کاربر: @UserName</span>
+                            }
+                        </div>
+                    </div>
+                    <span class="jt-doc-code">کد مدرک: @Ticket.DocNumber</span>
+                </div>
+            </header>
+
+            <!-- مشخصات سفارش -->
+            <section class="jt-section">
+                <div class="jt-section-label">مشخصات سفارش</div>
+                <div class="jt-section-body">
+                    <div class="jt-grid jt-grid-4">
+                        <div class="jt-field"><span class="jt-label">شماره قرارداد:</span><span class="jt-value">@Ticket.OrderNo</span></div>
+                        <div class="jt-field"><span class="jt-label">شماره سفارش:</span><span class="jt-value">@Ticket.DocNumber</span></div>
+                        <div class="jt-field"><span class="jt-label">تاریخ سفارش:</span><span class="jt-value">@Ticket.DocDate</span></div>
+                        <div class="jt-field"><span class="jt-label">تاریخ تحویل:</span><span class="jt-value">@Ticket.IssuDate</span></div>
+                        <div class="jt-field"><span class="jt-label">کد مشتری:</span><span class="jt-value">@Ticket.Customer</span></div>
+                        <div class="jt-field jt-span-2"><span class="jt-label">نام مشتری:</span><span class="jt-value">@Ticket.CustomerName</span></div>
+                        <div class="jt-field"><span class="jt-label">ناظر چاپ:</span><span class="jt-value">@Ticket.Nezarat</span></div>
+                        <div class="jt-field"><span class="jt-label">چاپخانه:</span><span class="jt-value">@Ticket.Chapkhane</span></div>
+                        <div class="jt-field"><span class="jt-label">شماره مجوز:</span><span class="jt-value">@Ticket.OrganNo</span></div>
+                        <div class="jt-field jt-span-2">
+                            <span class="jt-label">آدرس تحویل:</span>
+                            <span class="jt-value">@Ticket.AdersIssu</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- مشخصات محصول -->
+            <section class="jt-section">
+                <div class="jt-section-label">مشخصات محصول</div>
+                <div class="jt-section-body">
+                    <table class="jt-table jt-product-table">
+                        <thead>
+                            <tr>
+                                <th>شرح محصول</th>
+                                <th>کد محصول</th>
+                                <th>تیراژ</th>
+                                <th>مونتاژ</th>
+                                <th>مونتاژ معکوس</th>
+                                <th>تیراژ ماشین</th>
+                                <th>تعداد برگ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="jt-td-strong">@Ticket.ProductName</td>
+                                <td>@Ticket.ItemNo</td>
+                                <td>@F(Ticket.TotalQty)</td>
+                                <td>@F(Ticket.MouldNo)</td>
+                                <td>@Ticket.MouldNoMakus</td>
+                                <td>@F(Ticket.TirajMachine)</td>
+                                <td>@F(Ticket.BargQty)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="jt-grid jt-grid-4 jt-mt">
+                        <div class="jt-field"><span class="jt-label">وضعیت محصول:</span><span class="jt-value">@Ticket.StatusProduct</span></div>
+                        <div class="jt-field"><span class="jt-label">برند مقوا:</span><span class="jt-value">@Ticket.MoghvaBrand</span></div>
+                        <div class="jt-field"><span class="jt-label">مقوا مصرفی:</span><span class="jt-value">@Ticket.MoghvaMasrafi</span></div>
+                        <div class="jt-field"><span class="jt-label">نوع اتصال:</span><span class="jt-value">@Ticket.JoinType</span></div>
+                    </div>
+
+                    <div class="jt-subtitle">ابعاد</div>
+                    <div class="jt-grid jt-grid-7">
+                        <div class="jt-cell-jt"><span class="jt-label">گرماژ</span><span class="jt-value">@Ticket.Geramaj</span></div>
+                        <div class="jt-cell-jt"><span class="jt-label">طول</span><span class="jt-value">@D(Ticket.LengthSheet)</span></div>
+                        <div class="jt-cell-jt"><span class="jt-label">عرض</span><span class="jt-value">@D(Ticket.WidthSheet)</span></div>
+                        <div class="jt-cell-jt"><span class="jt-label">طول کناره ۱</span><span class="jt-value">@F(Ticket.BottomDoorSize)</span></div>
+                        <div class="jt-cell-jt"><span class="jt-label">عرض کناره ۱</span><span class="jt-value">@F(Ticket.HeightLineSize)</span></div>
+                        <div class="jt-cell-jt"><span class="jt-label">طول کناره ۲</span><span class="jt-value">@F(Ticket.Edgesheet)</span></div>
+                        <div class="jt-cell-jt"><span class="jt-label">عرض کناره ۲</span><span class="jt-value">@D(Ticket.ingratFact)</span></div>
+                    </div>
+                    <div class="jt-grid jt-grid-4 jt-mt">
+                        <div class="jt-field"><span class="jt-label">شماره کارت چاپی:</span><span class="jt-value">@Ticket.PrintCartNo</span></div>
+                        <div class="jt-field"><span class="jt-label">شماره قالب:</span><span class="jt-value">@Ticket.QalebNo</span></div>
+                        <div class="jt-field"><span class="jt-label">نسبت برش:</span><span class="jt-value">@F(Ticket.NesbatBoresh)</span></div>
+                        <div class="jt-field"><span class="jt-label">طرح بسته‌بندی:</span><span class="jt-value">@Ticket.DesignPackageNo</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- مشخصات تولید -->
+            <section class="jt-section">
+                <div class="jt-section-label">مشخصات تولید</div>
+                <div class="jt-section-body">
+                    <div class="jt-grid jt-grid-2 jt-mb">
+                        <div class="jt-field"><span class="jt-label">تعداد رنگ رو:</span><span class="jt-value">@F(Ticket.UpColor)</span></div>
+                        <div class="jt-field"><span class="jt-label">تعداد رنگ پشت:</span><span class="jt-value">@F(Ticket.DownColor)</span></div>
+                    </div>
+
+                    <div class="jt-subtitle">رنگ‌ها</div>
+                    <div class="jt-grid jt-grid-6 jt-colors">
+                        <div class="jt-cell-jt"><span class="jt-label">رنگ ۱</span><span class="jt-value">@Ticket.Color1</span></div>
+                        <div class="jt-cell-jt"><span class="jt-label">رنگ ۲</span><span class="jt-value">@Ticket.Color2</span></div>
+                        <div class="jt-cell-jt"><span class="jt-label">رنگ ۳</span><span class="jt-value">@Ticket.Color3</span></div>
+                        <div class="jt-cell-jt"><span class="jt-label">رنگ ۴</span><span class="jt-value">@Ticket.Color4</span></div>
+                        <div class="jt-cell-jt"><span class="jt-label">رنگ ۵</span><span class="jt-value">@Ticket.Color5</span></div>
+                        <div class="jt-cell-jt"><span class="jt-label">رنگ ۶</span><span class="jt-value">@Ticket.Color6</span></div>
+                    </div>
+
+                    <div class="jt-subtitle">عملیات چاپ و تکمیل</div>
+                    <div class="jt-options">
+                        <span class="jt-option @(Ticket.Varnished ? "is-on" : "")"><span class="jt-box">@Check(Ticket.Varnished)</span> ورنی</span>
+                        <span class="jt-option @(Ticket.Lithography ? "is-on" : "")"><span class="jt-box">@Check(Ticket.Lithography)</span> لیتوگرافی</span>
+                        <span class="jt-option @(Ticket.QalebSazi ? "is-on" : "")"><span class="jt-box">@Check(Ticket.QalebSazi)</span> قالب‌سازی</span>
+                        <span class="jt-option @(Ticket.Gold ? "is-on" : "")"><span class="jt-box">@Check(Ticket.Gold)</span> طلاکوب</span>
+                        <span class="jt-option @(Ticket.silver ? "is-on" : "")"><span class="jt-box">@Check(Ticket.silver)</span> نقره‌کوب</span>
+                        <span class="jt-option @(Ticket.LocalVarnished ? "is-on" : "")"><span class="jt-box">@Check(Ticket.LocalVarnished)</span> ورنی موضعی</span>
+                        <span class="jt-option @(Ticket.DiCut ? "is-on" : "")"><span class="jt-box">@Check(Ticket.DiCut)</span> دایکات</span>
+                        <span class="jt-option @(Ticket.uv ? "is-on" : "")"><span class="jt-box">@Check(Ticket.uv)</span> یووی</span>
+                        <span class="jt-option @(Ticket.LocalUV ? "is-on" : "")"><span class="jt-box">@Check(Ticket.LocalUV)</span> یووی موضعی</span>
+                        <span class="jt-option @(Ticket.Cellophane ? "is-on" : "")"><span class="jt-box">@Check(Ticket.Cellophane)</span> سلفون</span>
+                        <span class="jt-option @(Ticket.FittingBox ? "is-on" : "")"><span class="jt-box">@Check(Ticket.FittingBox)</span> جعبه چسبانی</span>
+                        <span class="jt-option @(Ticket.Windowich ? "is-on" : "")"><span class="jt-box">@Check(Ticket.Windowich)</span> ویندوپچ</span>
+                        <span class="jt-option @(Ticket.OutstandingDiCut ? "is-on" : "")"><span class="jt-box">@Check(Ticket.OutstandingDiCut)</span> برجسته</span>
+                    </div>
+
+                    <div class="jt-subtitle">بسته‌بندی</div>
+                    <div class="jt-grid jt-grid-4">
+                        <div class="jt-field"><span class="jt-label">طرح بسته‌بندی:</span><span class="jt-value">@Ticket.DesignPackageNo</span></div>
+                        <div class="jt-field"><span class="jt-label">نوع بسته‌بندی:</span><span class="jt-value">@Ticket.PackageType</span></div>
+                        <div class="jt-field"><span class="jt-label">تعداد در بسته:</span><span class="jt-value">@D(Ticket.PackageQty)</span></div>
+                        <div class="jt-field"><span class="jt-label">تعداد در پالت:</span><span class="jt-value">@D(Ticket.PaletQty)</span></div>
+                        <div class="jt-field"><span class="jt-label">شماره نقشه:</span><span class="jt-value">@D(Ticket.MapNo)</span></div>
+                        <div class="jt-field"><span class="jt-label">کد ردیابی:</span><span class="jt-value">@Ticket.BillNo</span></div>
+                        <div class="jt-field"><span class="jt-label">Vendor Site:</span><span class="jt-value">@D(Ticket.VendorSite)</span></div>
+                        <div class="jt-field"><span class="jt-label">Material No:</span><span class="jt-value">@Ticket.MaterialNo</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- توضیحات و مراحل کار -->
+            <section class="jt-section">
+                <div class="jt-section-label">توضیحات</div>
+                <div class="jt-section-body">
+                    <div class="jt-notes">
+                        <div class="jt-note-row">
+                            <span class="jt-label">ملاحظات مشتری:</span>
+                            <span class="jt-note-line"></span>
+                        </div>
+                        <div class="jt-note-row">
+                            <span class="jt-label">ملاحظات تولید:</span>
+                            <span class="jt-note-area"></span>
+                        </div>
+                    </div>
+                    <div class="jt-subtitle">مراحل کار</div>
+                    <div class="jt-work-stages">
+                        <div class="jt-stage-row">
+                            <span class="jt-stage-name"></span>
+                            <span class="jt-stage-line"></span>
+                        </div>
+                        <div class="jt-stage-row">
+                            <span class="jt-stage-name"></span>
+                            <span class="jt-stage-line"></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- امضاها -->
+            <section class="jt-signatures">
+                <div class="jt-signature">امضاء تهیه کننده</div>
+                <div class="jt-signature">امضاء تایید کننده</div>
+                <div class="jt-signature">امضاء تصویب کننده</div>
+            </section>
+
+            <footer class="jt-footer">
+                <span>کد مدرک: @Ticket.DocNumber</span>
+                <span>تاریخ چاپ: @PrintDate</span>
+                @if (!string.IsNullOrWhiteSpace(UserName))
+                {
+                    <span>کاربر: @UserName</span>
+                }
+            </footer>
+        </article>
+    }
+    else
+    {
+        <div class="card">
+            <div class="empty-state" style="padding: 2rem 1rem;">
+                <span class="empty-icon"><i data-lucide="file-x"></i></span>
+                <h3>@(Error ?? "سفارشنامه‌ای برای نمایش پیدا نشد")</h3>
+            </div>
+        </div>
+    }
+}

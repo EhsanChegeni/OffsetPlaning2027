@@ -1,0 +1,42 @@
+@code
+{
+    [Parameter] public RenderFragment? Body { get; set; }
+    [Parameter] public string ModalId { get; set; } = "";
+    [Parameter] public string ModalTitle { get; set; } = "";
+    [Parameter] public string ModalIcon { get; set; } = "check";
+    [Parameter] public string Size { get; set; } = "";
+    /// <summary>هنگام بستن مودال از دکمهٔ ضربدر، پس‌زمینه یا Escape اجرا می‌شود تا وضعیت صفحه پاک شود.</summary>
+    [Parameter] public EventCallback OnClose { get; set; }
+    protected bool Visible { get; set; }
+
+    public void ShowModal(bool visible)
+    {
+        Visible = visible;
+        StateHasChanged();
+    }
+
+    public async Task Close()
+    {
+        Visible = false;
+        StateHasChanged();
+        if (OnClose.HasDelegate)
+        {
+            await OnClose.InvokeAsync();
+        }
+    }
+}
+@if (Visible)
+{
+    <div class="modal-overlay open" id="@ModalId" data-modal-id="@ModalId" data-blazor-modal="true" role="dialog" aria-modal="true">
+        <div class="modal-card @Size">
+            <div class="modal-head">
+                <span class="modal-icon"><i data-lucide="@ModalIcon"></i></span>
+                <h3>@ModalTitle</h3>
+                <button type="button" class="modal-close" data-modal-close @onclick="Close" aria-label="بستن">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            @Body
+        </div>
+    </div>
+}

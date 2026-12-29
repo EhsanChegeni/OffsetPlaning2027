@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سفارش‌های فروش | نمونهٔ تمپلیت</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+
+<body data-admin-page="orders">
+  <div class="app-shell">
+    <div class="app-main">
+      <main class="page-content">
+
+        <!-- نوار بالای صفحه: دکمه‌های مربوط به کل لیست -->
+        <div class="page-head">
+          <div>
+            <h1>سفارش‌های فروش</h1>
+            <nav aria-label="مسیر صفحه">
+              <ol class="breadcrumb-list">
+                <li class="breadcrumb-item"><a href="index.html">برنامه‌ریزی افست</a></li>
+                <li class="breadcrumb-item active" aria-current="page">سفارش‌های فروش</li>
+              </ol>
+            </nav>
+          </div>
+          <div class="page-head-actions">
+            <button type="button" class="btn btn-outline btn-sm"><i data-lucide="file-spreadsheet"></i> خروجی اکسل</button>
+          </div>
+        </div>
+
+        <!-- نوار KPI: شاخص‌های فشرده بالای صفحه؛ رنگ هر شاخص معنی آن را می‌رساند -->
+        <div class="kpi-strip" role="list">
+          <div class="kpi-item tone-success" role="listitem">
+            <span class="kpi-icon" aria-hidden="true"><i data-lucide="layers"></i></span>
+            <span class="kpi-content">
+              <span class="kpi-label">تعداد برگ روز جاری</span>
+              <span class="kpi-value">34,250 <span class="kpi-unit">برگ</span></span>
+              <span class="kpi-hint">مجموع تعداد برگ سفارش‌های بخش افست در ۱۴۰۵/۰۹/۲۱</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- نوار جستجوی فشرده: تاریخ‌ها + بازه‌های سریع در یک خط -->
+        <div class="card orders-filter-card">
+          <div class="orders-filter">
+            <div class="orders-filter-group">
+              <label class="orders-filter-field">
+                <span>از تاریخ</span>
+                <input type="text" class="field-control" value="۱۴۰۵/۰۹/۲۲" aria-label="از تاریخ">
+              </label>
+              <label class="orders-filter-field">
+                <span>تا تاریخ</span>
+                <input type="text" class="field-control" value="۱۴۰۵/۰۹/۲۹" aria-label="تا تاریخ">
+              </label>
+              <button type="button" class="btn btn-primary btn-sm orders-filter-submit"><i data-lucide="search"></i> نمایش</button>
+            </div>
+            <div class="orders-filter-presets" role="group" aria-label="بازه‌های سریع">
+              <button type="button" class="btn btn-primary btn-sm">یک هفته</button>
+              <button type="button" class="btn btn-outline btn-sm">یک ماه</button>
+              <button type="button" class="btn btn-outline btn-sm">سه ماه</button>
+              <button type="button" class="btn btn-outline btn-sm">شش ماه</button>
+              <button type="button" class="btn btn-outline btn-sm">سال جاری</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>لیست سفارش‌ها <span class="badge">۴۱۸۹ سفارش</span></h3>
+            <!-- راهنمای رنگ وضعیت سفارش -->
+            <div class="order-status-legend" aria-label="راهنمای وضعیت سفارش">
+              <span class="legend-item"><span class="order-status-dot is-closed"></span>بسته‌شده</span>
+              <span class="legend-item"><span class="order-status-dot is-scheduled"></span>برنامه‌ریزی‌شده</span>
+              <span class="legend-item"><span class="order-status-dot is-mto"></span>تکنولوژی ساخت</span>
+              <span class="legend-item"><span class="order-status-dot is-approved"></span>تأیید‌شده</span>
+            </div>
+          </div>
+
+          <!-- در برنامه هدر جدول و ردیف فیلتر همیشه نمایش داده می‌شوند؛ در حالت بدون نتیجه یا بارگذاری، پیام در tbody با colspan نمایش داده می‌شود تا امکان ویرایش فیلتر از دست نرود. -->
+          <div class="table-wrap">
+            <table class="data-table orders-table">
+              <thead>
+                <tr>
+                  <!-- سرستون مرتب‌پذیر: کلاس th-sortable + دکمهٔ sort-btn + آیکون sort-icon -->
+                  <th class="th-sortable" aria-sort="none">
+                    <button type="button" class="sort-btn"><span>مانده به تحویل</span><span class="sort-icon" aria-hidden="true">⇅</span></button>
+                  </th>
+                  <th class="th-sortable" aria-sort="ascending">
+                    <button type="button" class="sort-btn is-active"><span>شماره سفارش</span><span class="sort-icon" aria-hidden="true">▲</span></button>
+                  </th>
+                  <th class="th-sortable col-desc" aria-sort="none">
+                    <button type="button" class="sort-btn"><span>شرح سفارش</span><span class="sort-icon" aria-hidden="true">⇅</span></button>
+                  </th>
+                  <th>تاریخ سفارش</th>
+                  <th class="th-sortable" aria-sort="none">
+                    <button type="button" class="sort-btn"><span>کد محصول</span><span class="sort-icon" aria-hidden="true">⇅</span></button>
+                  </th>
+                  <th>تیراژ سفارش</th>
+                  <th>موعد تحویل</th>
+                  <th class="col-desc">شرح مشتری</th>
+                  <th>طول شیت</th>
+                  <th>عرض مقوا</th>
+                  <th>ش. قالب</th>
+                  <th>کارت چاپی</th>
+                  <th>تعداد برگ</th>
+                  <th class="cell-actions">عملیات</th>
+                </tr>
+                <!-- ردیف فیلتر ستون‌ها -->
+                <tr class="filter-row">
+                  <th></th>
+                  <th><input type="text" class="filter-input" placeholder="جستجو..." aria-label="فیلتر شماره سفارش"></th>
+                  <th><input type="text" class="filter-input" placeholder="جستجو..." aria-label="فیلتر شرح سفارش"></th>
+                  <th></th>
+                  <th><input type="text" class="filter-input" placeholder="جستجو..." aria-label="فیلتر کد محصول"></th>
+                  <th></th>
+                  <th></th>
+                  <th></th>
+                  <th></th>
+                  <th></th>
+                  <th></th>
+                  <th></th>
+                  <th></th>
+                  <th class="cell-actions"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- ردیف بسته‌شده (سبز) -->
+                <tr class="order-row-closed">
+                  <td>۲</td>
+                  <td class="order-doc-cell">
+                    <span class="order-status-dot is-closed" title="بسته‌شده (مانده سفارش تمام شده)" aria-hidden="true"></span>۴۴۰۵۰۰۹۵۵
+                  </td>
+                  <td class="col-desc">لیوان کاغذی طرح دار</td>
+                  <td>۱۴۰۵/۰۹/۲۵</td>
+                  <td>۹۰۰۲۲۵۰۰۰۵۴۳</td>
+                  <td>۱۰۰۰۰</td>
+                  <td>۱۴۰۵/۱۰/۰۵</td>
+                  <td class="col-desc">شرکت نمونهٔ مشتری</td>
+                  <td>۶۰</td>
+                  <td>۴۰</td>
+                  <td>۱۲۳۴</td>
+                  <td>۱۲۵۰۰</td>
+                  <td>۵۰۰</td>
+                  <td class="cell-actions">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost btn-sm icon-only" title="پرینت سفارشنامه" aria-label="پرینت سفارشنامه"><i data-lucide="printer"></i></button>
+                      <button type="button" class="btn btn-ghost btn-sm icon-only" title="سایر عملیات" aria-label="سایر عملیات"><i data-lucide="more-vertical"></i></button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- ردیف دریافت‌شده / تأییدشده (زرد) -->
+                <tr class="order-row-approved">
+                  <td>۵</td>
+                  <td class="order-doc-cell">
+                    <span class="order-status-dot is-approved" title="تأیید‌شده" aria-hidden="true"></span>۴۴۰۵۰۰۹۵۶
+                  </td>
+                  <td class="col-desc">جعبهٔ مقوایی چاپی</td>
+                  <td>۱۴۰۵/۰۹/۲۶</td>
+                  <td>۹۰۰۲۲۵۰۰۰۵۴۴</td>
+                  <td>۵۰۰۰</td>
+                  <td>۱۴۰۵/۱۰/۱۰</td>
+                  <td class="col-desc">شرکت نمونهٔ دوم</td>
+                  <td>۵۰</td>
+                  <td>۳۵</td>
+                  <td>۱۰۰۱</td>
+                  <td>۱۲۵۰۱</td>
+                  <td>۲۵۰</td>
+                  <td class="cell-actions">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost btn-sm icon-only" title="پرینت سفارشنامه" aria-label="پرینت سفارشنامه"><i data-lucide="printer"></i></button>
+                      <button type="button" class="btn btn-ghost btn-sm icon-only" title="سایر عملیات" aria-label="سایر عملیات"><i data-lucide="more-vertical"></i></button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- ردیف برنامه‌ریزی‌شده (آبی) -->
+                <tr class="order-row-scheduled">
+                  <td>۸</td>
+                  <td class="order-doc-cell">
+                    <span class="order-status-dot is-scheduled" title="برنامه‌ریزی‌شده" aria-hidden="true"></span>۴۴۰۵۰۰۹۵۷
+                  </td>
+                  <td class="col-desc">برچسب رول</td>
+                  <td>۱۴۰۵/۰۹/۲۷</td>
+                  <td>۹۰۰۲۲۵۰۰۰۵۴۵</td>
+                  <td>۲۰۰۰۰</td>
+                  <td>۱۴۰۵/۱۰/۱۵</td>
+                  <td class="col-desc">شرکت نمونهٔ سوم</td>
+                  <td>۴۵</td>
+                  <td>۳۰</td>
+                  <td>۱۰۰۲</td>
+                  <td>۱۲۵۰۲</td>
+                  <td>۹۰۰</td>
+                  <td class="cell-actions">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost btn-sm icon-only" title="پرینت سفارشنامه" aria-label="پرینت سفارشنامه"><i data-lucide="printer"></i></button>
+                      <button type="button" class="btn btn-ghost btn-sm icon-only" title="سایر عملیات" aria-label="سایر عملیات"><i data-lucide="more-vertical"></i></button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- ردیف تکنولوژی ساخت (نارنجی) -->
+                <tr class="order-row-mto">
+                  <td>۱۲</td>
+                  <td class="order-doc-cell">
+                    <span class="order-status-dot is-mto" title="تکنولوژی ساخت ثبت شده" aria-hidden="true"></span>۴۴۰۵۰۰۹۵۸
+                  </td>
+                  <td class="col-desc">کارتن بسته‌بندی</td>
+                  <td>۱۴۰۵/۰۹/۲۸</td>
+                  <td>۹۰۰۲۲۵۰۰۰۵۴۶</td>
+                  <td>۳۰۰۰</td>
+                  <td>۱۴۰۵/۱۰/۲۰</td>
+                  <td class="col-desc">شرکت نمونهٔ چهارم</td>
+                  <td>۷۰</td>
+                  <td>۵۰</td>
+                  <td>۱۰۰۳</td>
+                  <td>۱۲۵۰۳</td>
+                  <td>۱۵۰</td>
+                  <td class="cell-actions">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost btn-sm icon-only" title="پرینت سفارشنامه" aria-label="پرینت سفارشنامه"><i data-lucide="printer"></i></button>
+                      <button type="button" class="btn btn-ghost btn-sm icon-only" title="سایر عملیات" aria-label="سایر عملیات"><i data-lucide="more-vertical"></i></button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- منوی عملیات ردیف (در برنامه با position: fixed کنار دکمه باز می‌شود) -->
+          <div class="row-action-menu" role="menu" aria-label="نمونهٔ منوی عملیات ردیف"
+               style="position: static; margin-top: 0.75rem; max-width: 210px;">
+            <button type="button" role="menuitem" disabled title="این سفارش قبلاً دریافت شده است">
+              <i data-lucide="check-circle-2"></i> دریافت سفارش
+            </button>
+            <button type="button" role="menuitem" class="is-danger">
+              <i data-lucide="trash-2"></i> حذف دریافت
+            </button>
+          </div>
+        </div>
+
+        <div class="pager-row">
+          <div class="pager-meta">
+            <span>تعداد کل: <strong>۴۱۸۹</strong></span>
+            <select class="page-size-select" aria-label="تعداد در هر صفحه">
+              <option>۱۰ در هر صفحه</option>
+              <option selected>۲۰ در هر صفحه</option>
+              <option>۵۰ در هر صفحه</option>
+            </select>
+          </div>
+          <div class="pager-nav">
+            <button type="button" class="pager-btn" disabled><i data-lucide="arrow-right"></i> قبلی</button>
+            <span>صفحه <strong>۱</strong> از <strong>۲۱۰</strong></span>
+            <button type="button" class="pager-btn">بعدی <i data-lucide="arrow-left"></i></button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ مودال دریافت سفارش (نمونهٔ /Orders برنامه) ============ -->
+  <div class="modal-overlay" data-modal-id="receive-order-modal" role="dialog" aria-modal="true" aria-labelledby="receive-order-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <span class="modal-icon"><i data-lucide="package-check"></i></span>
+        <h3 id="receive-order-modal-title">دریافت سفارش</h3>
+        <button type="button" class="modal-close" data-modal-close aria-label="بستن"><i data-lucide="x"></i></button>
+      </div>
+
+      <div class="grid grid-3 mb-3">
+        <div class="field">
+          <label class="field-label">شماره سفارش</label>
+          <input class="field-control" value="۴۴۰۵۰۰۹۵۸" readonly />
+        </div>
+        <div class="field">
+          <label class="field-label">تاریخ سفارش</label>
+          <input class="field-control" value="۱۴۰۵/۰۹/۲۸" readonly />
+        </div>
+        <div class="field">
+          <label class="field-label">موعد تحویل</label>
+          <input class="field-control" value="۱۴۰۵/۱۰/۲۰" readonly />
+        </div>
+        <div class="field">
+          <label class="field-label">مشتری</label>
+          <input class="field-control" value="شرکت نمونهٔ اول" readonly />
+        </div>
+        <div class="field">
+          <label class="field-label">شماره قرارداد</label>
+          <input class="field-control" value="۱۲۳۴۵" readonly />
+        </div>
+        <div class="field">
+          <label class="field-label">مجموع تیراژ</label>
+          <input class="field-control" value="۵۰۰۰" readonly />
+        </div>
+      </div>
+
+      <p class="modal-text mb-2">ردیف‌های تیک‌خورده برای ساخت تکنولوژی ساخت در نظر گرفته می‌شوند.</p>
+      <div class="table-wrap" style="max-height: 300px; overflow: auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th title="ساخت تکنولوژی ساخت">محصول</th>
+              <th>ردیف</th>
+              <th>کد محصول</th>
+              <th class="col-desc">شرح محصول</th>
+              <th>تیراژ</th>
+              <th>مونتاژ</th>
+              <th>تعداد تعدیل</th>
+              <th title="درصد تلورانس و تیراژ مجاز با تلورانس">تلورانس تولید</th>
+              <th>طول شیت</th>
+              <th>عرض شیت</th>
+              <th>تعداد رنگ</th>
+              <th>کارت چاپی</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox" checked aria-label="انتخاب محصول" /></td>
+              <td>۱</td>
+              <td>۹۰۰۲۲۵۰۰۰۵۴۶</td>
+              <td class="col-desc">کارتن بسته‌بندی</td>
+              <td>۳۰۰۰</td>
+              <td>۱</td>
+              <td>۰</td>
+              <td>
+                <span class="badge is-info">۵٪</span>
+                <span>۳۱۵۰</span>
+              </td>
+              <td>۷۰</td>
+              <td>۵۰</td>
+              <td>۴</td>
+              <td>۱۲۵۰۳</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-modal-close><i data-lucide="x"></i> انصراف</button>
+        <button type="button" class="btn btn-primary"><i data-lucide="check-circle-2"></i> دریافت سفارش</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ مودال نتیجهٔ موفق دریافت سفارش و مراحل تکنولوژی ساخت (نمونهٔ /Orders برنامه) ============ -->
+  <div class="modal-overlay" data-modal-id="receive-order-result-modal" role="dialog" aria-modal="true" aria-labelledby="receive-order-result-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <span class="modal-icon"><i data-lucide="package-check"></i></span>
+        <h3 id="receive-order-result-modal-title">دریافت سفارش</h3>
+        <button type="button" class="modal-close" data-modal-close aria-label="بستن"><i data-lucide="x"></i></button>
+      </div>
+
+      <div class="alert is-success mb-3">
+        <i data-lucide="info"></i>
+        <span>دریافت سفارش و ایجاد تکنولوژی ساخت با موفقیت انجام شد.</span>
+      </div>
+
+      <div class="table-wrap" style="max-height: 360px; overflow: auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>کد محصول</th>
+              <th class="col-desc">شرح محصول</th>
+              <th>اولویت</th>
+              <th>فرآیند</th>
+              <th>مرحله</th>
+              <th>دستگاه</th>
+              <th>نسخه</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>۹۰۰۲۲۵۰۰۰۵۴۶</td>
+              <td class="col-desc">کارتن بسته‌بندی</td>
+              <td>۰</td>
+              <td>برش</td>
+              <td>SHEETER</td>
+              <td>SHEETER</td>
+              <td>۱</td>
+            </tr>
+            <tr>
+              <td>۹۰۰۲۲۵۰۰۰۵۴۶</td>
+              <td class="col-desc">کارتن بسته‌بندی</td>
+              <td>۳</td>
+              <td>چاپ</td>
+              <td>چاپ افست</td>
+              <td>PolarEMC</td>
+              <td>۱</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-modal-close><i data-lucide="check"></i> بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/lucide/lucide.min.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

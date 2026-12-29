@@ -1,0 +1,50 @@
+@* سرستون مشترک جدول‌ها. اگر SortKey خالی باشد، سرستون ساده و غیرقابل کلیک است.
+   با کلیک روی سرستون، نام ستون و جهت پیشنهادی به صفحه فرستاده می‌شود. *@
+@if (string.IsNullOrEmpty(SortKey))
+{
+    <th class="@CssClass">@Title</th>
+}
+else
+{
+    <th class="th-sortable @CssClass" aria-sort="@AriaSort">
+        <button type="button" class="sort-btn @(IsActive ? "is-active" : string.Empty)" @onclick="OnClick">
+            <span>@Title</span>
+            <span class="sort-icon" aria-hidden="true">@Icon</span>
+        </button>
+    </th>
+}
+
+@code {
+    /// <summary>عنوان ستون.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    /// <summary>کلید مرتب‌سازی در سرور. خالی یعنی این ستون مرتب‌پذیر نیست.</summary>
+    [Parameter] public string? SortKey { get; set; }
+
+    /// <summary>کلاس اضافهٔ سرستون (مثلاً برای تعیین عرض ستون).</summary>
+    [Parameter] public string? CssClass { get; set; }
+
+    /// <summary>ستونی که هم‌اکنون مرتب‌سازی روی آن است.</summary>
+    [Parameter] public string? CurrentSortKey { get; set; }
+
+    /// <summary>جهت مرتب‌سازی فعلی: asc یا desc.</summary>
+    [Parameter] public string CurrentSortDirection { get; set; } = "asc";
+
+    /// <summary>با کلیک روی ستون مرتب‌پذیر، کلید آن را برمی‌گرداند.</summary>
+    [Parameter] public EventCallback<string> OnSort { get; set; }
+
+    private bool IsActive => !string.IsNullOrEmpty(SortKey)
+                             && string.Equals(SortKey, CurrentSortKey, StringComparison.OrdinalIgnoreCase);
+
+    private string Icon => !IsActive ? "⇅" : CurrentSortDirection == "desc" ? "▼" : "▲";
+
+    private string AriaSort => !IsActive ? "none" : CurrentSortDirection == "desc" ? "descending" : "ascending";
+
+    private async Task OnClick()
+    {
+        if (!string.IsNullOrEmpty(SortKey))
+        {
+            await OnSort.InvokeAsync(SortKey);
+        }
+    }
+}

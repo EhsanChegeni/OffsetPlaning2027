@@ -1,0 +1,21 @@
+@code
+{
+    [Parameter] public OffsetPlaning.Dto.MessageDto? Message { get; set; }
+
+    private string Variant => Message?.Status switch
+    {
+        OffsetPlaning.Dto.MessageStatus.success => "success",
+        OffsetPlaning.Dto.MessageStatus.warning => "warning",
+        _ => "danger"
+    };
+}
+@if (Message != null)
+{
+    <div class="alert is-@Variant mb-3">
+        <i data-lucide="info"></i>
+        <span>@Message.Message</span>
+        <button type="button" class="alert-close" @onclick="() => Message = null" aria-label="بستن">
+            <i data-lucide="x"></i>
+        </button>
+    </div>
+}

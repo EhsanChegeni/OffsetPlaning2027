@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -7,12 +7,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Configurations\" />
-    <Folder Include="Constants\" />
-    <Folder Include="DataContext\" />
-    <Folder Include="Repositories\" />
-    <Folder Include="Persistence\Dapper\" />
-    <Folder Include="Persistence\" />
+    <PackageReference Include="Dapper" Version="2.1.66" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="9.0.9" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OffsetPlaning.Application\OffsetPlaning.Application.csproj" />
+    <ProjectReference Include="..\OffsetPlaning.Domain\OffsetPlaning.Domain.csproj" />
   </ItemGroup>
 
 </Project>

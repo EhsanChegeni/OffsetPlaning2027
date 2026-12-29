@@ -1,0 +1,94 @@
+﻿@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Navigation
+@inject IConfiguration Config
+
+<header class="topbar">
+    <button type="button" class="btn-menu" data-sidebar-toggle aria-label="جمع/باز کردن منو">
+        <i data-lucide="menu"></i>
+    </button>
+
+    <div class="topbar-search">
+        <i data-lucide="search"></i>
+        <input type="search" placeholder="جستجو در برنامه…" aria-label="جستجو">
+    </div>
+
+    <div class="topbar-actions">
+        <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="تغییر تم روشن/تاریک">
+            <i data-lucide="sun" class="icon-sun"></i><i data-lucide="moon" class="icon-moon"></i>
+        </button>
+
+        <div class="dropdown">
+            <button type="button" class="icon-btn" data-dropdown-toggle="notifications" aria-expanded="false" aria-label="اعلان‌ها">
+                <i data-lucide="bell"></i>
+            </button>
+            <div class="dropdown-menu" data-dropdown-id="notifications" style="min-width: 260px;">
+                <p class="menu-label">اعلان‌ها</p>
+                <p class="text-sm text-3" style="padding: 0.5rem 0.75rem; margin: 0;">اعلانی وجود ندارد.</p>
+            </div>
+        </div>
+
+        <div class="dropdown">
+            <button type="button" class="btn btn-ghost btn-sm" data-dropdown-toggle="profile" aria-expanded="false">
+                <span class="avatar is-sm">@Initial</span>
+                <span>@DisplayName</span>
+                <i data-lucide="chevron-down" style="width: 15px; height: 15px;"></i>
+            </button>
+            <div class="dropdown-menu" data-dropdown-id="profile">
+                <p class="menu-label">@DisplayName — @RoleName</p>
+                <a href="/Admin/Profile" class="dropdown-item">
+                    <i data-lucide="user-round"></i> پروفایل کاربری
+                </a>
+                @if (ExternalApps.Any())
+                {
+                    <div class="menu-divider"></div>
+                    @foreach (var item in ExternalApps)
+                    {
+                        <a href="@item.Url" target="_blank" rel="noopener" class="dropdown-item">
+                            <i data-lucide="layers"></i> @item.Title
+                        </a>
+                    }
+                }
+                <div class="menu-divider"></div>
+                <a href="/Logout" class="dropdown-item is-danger">
+                    <i data-lucide="log-out"></i> خروج از حساب
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+@code {
+    private sealed class ExternalApp
+    {
+        public string? Title { get; set; }
+        public string? Url { get; set; }
+    }
+
+    private string DisplayName { get; set; } = "-";
+    private string RoleName { get; set; } = "-";
+    private string Initial { get; set; } = "-";
+    private List<ExternalApp> ExternalApps { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        if (user.Identity?.IsAuthenticated != true)
+        {
+            Navigation.NavigateTo("/Login", forceLoad: true);
+            return;
+        }
+
+        DisplayName = user.FindFirst(ClaimTypes.Name)?.Value ?? "-";
+        RoleName = user.FindFirst(ClaimTypes.Role)?.Value ?? "-";
+        var words = DisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        Initial = words.Length == 0 ? "-" : string.Concat(words.Take(2).Select(w => w[..1]));
+
+        ExternalApps = Config.GetSection("ExternalApps").Get<List<ExternalApp>>()?
+            .Where(p => !string.IsNullOrWhiteSpace(p.Url) && !string.IsNullOrWhiteSpace(p.Title))
+            .ToList() ?? new();
+    }
+}

@@ -1,0 +1,157 @@
+@page "/Admin/List"
+@inherits PageAuthorizedComponentBase
+<PageTitle>کاربران | برنامه‌ریزی و تولید افست</PageTitle>
+<UserRoleWrapper>
+    <div class="page-head">
+        <div>
+            <h1>کاربران</h1>
+            <nav aria-label="مسیر صفحه">
+                <ol class="breadcrumb-list">
+                    <li class="breadcrumb-item"><a href="/">برنامه‌ریزی افست</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">کاربران</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="flex-row">
+            <button type="button" @onclick="() => NewModal.ShowModal(true)" class="btn btn-primary btn-sm">
+                <i data-lucide="user-plus"></i> کاربر جدید
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" @onclick="() => ShowSearchContent(!ShowSearchContentVisible)">
+                <i data-lucide="search"></i> جستجو
+            </button>
+        </div>
+    </div>
+
+    <SearchContent @ref="SearchContentComponent">
+        <Body>
+            <EditForm Model="SearchParameter" OnValidSubmit="Search">
+                <div class="card mb-3">
+                    <div style="padding: 1.25rem;">
+                        <div class="grid grid-4">
+                            <div class="field">
+                                <label class="field-label">نام کاربری</label>
+                                <InputText @bind-Value="SearchParameter.Username" class="field-control" />
+                            </div>
+                            <div class="field">
+                                <label class="field-label">نام</label>
+                                <InputText @bind-Value="SearchParameter.Name" class="field-control" />
+                            </div>
+                            <div class="field">
+                                <label class="field-label">وضعیت</label>
+                                <InputSelect @bind-Value="SearchParameter.Active" class="field-control">
+                                    <option value="2">همه</option>
+                                    <option value="1">فعال</option>
+                                    <option value="0">غیرفعال</option>
+                                </InputSelect>
+                            </div>
+                            <div class="field" style="align-self:end;">
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">جستجو</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </EditForm>
+        </Body>
+    </SearchContent>
+
+    @if (Admins != null && Admins.Any())
+    {
+        <div class="card">
+            <div class="card-head">
+                <h3>لیست کاربران</h3>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>شناسه کاربر</th>
+                            <th>نام</th>
+                            <th>نام کاربری</th>
+                            <th>نقش</th>
+                            <th>تاریخ ثبت</th>
+                            <th>وضعیت</th>
+                            <th class="cell-actions">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Admins)
+                        {
+                            <tr>
+                                <td>@item.AdminId</td>
+                                <td>@item.Name @item.Lastname</td>
+                                <td>@item.Username</td>
+                                <td>@item.RoleId</td>
+                                <td>@item.EnterDateShow</td>
+                                <td>
+                                    @if (item.Active)
+                                    {
+                                        <span class="badge is-success">فعال</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge is-danger">غیرفعال</span>
+                                    }
+                                </td>
+                                <td class="cell-actions">
+                                    <a class="btn btn-ghost btn-sm" href="/Admin/@item.AdminId" title="ویرایش">
+                                        <i data-lucide="pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <Pager TotalItems="TotalItems"
+               PageSize="SearchParameter.PageSize"
+               CurrentPage="CurrentPage"
+               OnPageChanged="OnPageChanged"
+               OnPageSizeChanged="OnPageSizeChanged" />
+    }
+    else
+    {
+        <div class="card">
+            <div class="empty-state" style="padding: 2rem 1rem;">
+                <span class="empty-icon"><i data-lucide="inbox"></i></span>
+                <h3>موردی پیدا نشد</h3>
+            </div>
+        </div>
+    }
+
+    <DialogModal @ref="NewModal" ModalTitle="کاربر جدید" ModalIcon="users" ModalId="add-new-user">
+        <Body>
+            <Alert Message="Message" />
+            <EditForm Model="NewAdmin" OnValidSubmit="New">
+                <DataAnnotationsValidator />
+                <div class="field">
+                    <label class="field-label">نام کاربری</label>
+                    <InputText @bind-Value="NewAdmin.Username" class="field-control" placeholder="شماره پرسنلی" />
+                    <ValidationMessage For="() => NewAdmin.Username" class="field-error" />
+                </div>
+                <div class="field">
+                    <label class="field-label">نقش</label>
+                    <InputSelect @bind-Value="NewAdmin.RoleId" class="field-control">
+                        <option value="">یک نقش را انتخاب نمایید</option>
+                        @if (Roles != null && Roles.Any())
+                        {
+                            foreach (var item in Roles)
+                            {
+                                <option value="@item.RoleId">@item.RoleId - @item.Description</option>
+                            }
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => NewAdmin.RoleId" class="field-error" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" @onclick="() => NewModal.ShowModal(false)">
+                        <i data-lucide="x"></i> بستن
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="check"></i> اضافه کن
+                    </button>
+                </div>
+            </EditForm>
+        </Body>
+    </DialogModal>
+</UserRoleWrapper>

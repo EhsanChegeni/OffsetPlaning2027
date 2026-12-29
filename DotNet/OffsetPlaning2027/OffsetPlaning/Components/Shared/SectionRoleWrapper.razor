@@ -1,0 +1,29 @@
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+@using MediatR
+@using OffsetPlaning.Application.Services.RoleAction.Queries
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IMediator Mediator
+
+@if (isAuthorized)
+{
+    @ChildContent
+}
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? SectionId { get; set; }
+    private bool isAuthorized = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        if (user.Identity?.IsAuthenticated != true)
+            return;
+
+        var roleId = user.Claims.FirstOrDefault(e => e.Type == ClaimTypes.Role)?.Value;
+        isAuthorized = await Mediator.Send(new GetAllowRoleActionQuery(roleId, SectionId));
+    }
+}

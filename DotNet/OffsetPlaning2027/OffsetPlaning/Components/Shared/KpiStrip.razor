@@ -1,0 +1,32 @@
+@* نوار فشردهٔ شاخص‌های بالای صفحه (KPI Strip). رنگ هر شاخص معنی آن را می‌رساند:
+   success (خوب)، warning (هشدار)، danger (منفی)، info، neutral. *@
+@if (Items != null && Items.Any())
+{
+    <div class="kpi-strip @CssClass" role="list">
+        @foreach (var item in Items)
+        {
+            <div class="kpi-item tone-@(string.IsNullOrWhiteSpace(item.Tone) ? "neutral" : item.Tone)" role="listitem">
+                <span class="kpi-icon" aria-hidden="true"><i data-lucide="@item.Icon"></i></span>
+                <span class="kpi-content">
+                    <span class="kpi-label">@item.Label</span>
+                    <span class="kpi-value">
+                        @item.Value
+                        @if (!string.IsNullOrWhiteSpace(item.Unit))
+                        {
+                            <span class="kpi-unit">@item.Unit</span>
+                        }
+                    </span>
+                    @if (!string.IsNullOrWhiteSpace(item.Hint))
+                    {
+                        <span class="kpi-hint">@item.Hint</span>
+                    }
+                </span>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public IEnumerable<KpiItem>? Items { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+}

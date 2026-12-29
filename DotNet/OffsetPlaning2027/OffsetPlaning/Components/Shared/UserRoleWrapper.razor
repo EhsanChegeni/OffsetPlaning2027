@@ -1,0 +1,37 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+@code {
+    private bool isAuthorized = false;
+    private bool isChecking = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        if (user.Identity is { IsAuthenticated: true })
+        {
+            isAuthorized = true;
+        }
+        else
+        {
+            await Task.Yield();
+            Navigation.NavigateTo("/Login", true);
+        }
+        isChecking = false;
+    }
+}
+@if (isChecking)
+{
+    <p>در حال بررسی مجوز دسترسی...</p>
+}
+else if (isAuthorized)
+{
+    @ChildContent
+}
+
+@code {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

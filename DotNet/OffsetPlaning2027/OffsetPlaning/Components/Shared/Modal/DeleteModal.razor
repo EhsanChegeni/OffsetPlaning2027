@@ -1,0 +1,47 @@
+@code {
+    protected bool ShowModal { get; set; }
+    [Parameter] public string ModalTitle { get; set; } = "حذف";
+    [Parameter] public string ModalId { get; set; } = "modal-delete";
+    [Parameter] public string ModalIcon { get; set; } = "trash-2";
+    [Parameter] public string ModalMessage { get; set; } = "این مورد حذف شود ؟";
+    [Parameter] public string ModalBtnMessage { get; set; } = "بله حذف شود";
+
+    public void Show()
+    {
+        ShowModal = true;
+        StateHasChanged();
+    }
+
+    [Parameter] public EventCallback<bool> ConfirmationChanged { get; set; }
+
+    protected async Task OnConfirmationChange(bool value)
+    {
+        ShowModal = false;
+        await ConfirmationChanged.InvokeAsync(value);
+    }
+}
+@if (ShowModal)
+{
+    <div class="modal-overlay open" id="@ModalId" data-modal-id="@ModalId" data-blazor-modal="true" role="dialog" aria-modal="true">
+        <div class="modal-card modal-sm">
+            <div class="modal-head">
+                <span class="modal-icon" style="background: var(--danger-soft); color: var(--danger);">
+                    <i data-lucide="@ModalIcon"></i>
+                </span>
+                <h3>@ModalTitle</h3>
+                <button type="button" class="modal-close" data-modal-close @onclick="() => OnConfirmationChange(false)" aria-label="بستن">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <p class="modal-text">@ModalMessage</p>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" data-modal-close @onclick="() => OnConfirmationChange(false)">
+                    <i data-lucide="x"></i> خیر
+                </button>
+                <button type="button" class="btn btn-danger" @onclick="() => OnConfirmationChange(true)">
+                    <i data-lucide="check"></i> @ModalBtnMessage
+                </button>
+            </div>
+        </div>
+    </div>
+}

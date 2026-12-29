@@ -1,0 +1,161 @@
+@implements IDisposable
+
+@inject NavigationManager Nav
+
+<aside id="sidebar" aria-label="منوی کنار">
+    <div class="sidebar-brand">
+        <span class="brand-mark"><i data-lucide="printer"></i></span>
+        <span class="brand-text">
+            <strong>برنامه‌ریزی و تولید افست</strong>
+            <span>سامانه جامع آسان سافت</span>
+        </span>
+        <button type="button" class="close-sidebar" data-sidebar-close aria-label="بستن منو">
+            <i data-lucide="x"></i>
+        </button>
+    </div>
+
+    <div class="scroll-sidebar">
+        <nav>
+            <ul>
+                <li class="nav-small-cap"><span class="mini-title">اصلی</span></li>
+                <li class="sidebar-item @ActiveClass("/")">
+                    <a href="/" class="sidebar-link">
+                        <i data-lucide="layout-dashboard"></i><span class="menu-text">داشبورد</span>
+                    </a>
+                </li>
+
+                <li class="nav-small-cap"><span class="mini-title">تولید</span></li>
+                <SectionRoleWrapper SectionId="/Orders">
+                    <li class="sidebar-item @ActiveClass("/Orders")">
+                        <a href="/Orders" class="sidebar-link">
+                            <i data-lucide="clipboard-list"></i><span class="menu-text">سفارش‌های فروش</span>
+                        </a>
+                    </li>
+                </SectionRoleWrapper>
+                <SectionRoleWrapper SectionId="/Technology">
+                    <li class="sidebar-item @ActiveClass("/Technology")">
+                        <a href="/Technology" class="sidebar-link">
+                            <i data-lucide="workflow"></i><span class="menu-text">تکنولوژی ساخت</span>
+                        </a>
+                    </li>
+                </SectionRoleWrapper>
+                <SectionRoleWrapper SectionId="/Planning">
+                    <li class="sidebar-item @GroupActive("/Planning")">
+                        <button type="button" class="sidebar-link"
+                                aria-expanded="@(IsGroupOpen(PlanningGroup) ? "true" : "false")"
+                                @onclick="() => ToggleGroup(PlanningGroup)">
+                            <i data-lucide="calendar-days"></i><span class="menu-text">برنامه‌ریزی</span>
+                            <i data-lucide="chevron-down" class="chevron"></i>
+                        </button>
+                        <div class="card-collapse" style="@(IsGroupOpen(PlanningGroup) ? "max-height: 300px;" : "")">
+                            <ul class="items-list">
+                                <li>
+                                    <a href="/Planning" class="inner-link @ActiveClass("/Planning")">برنامه دستگاه و شیفت</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+                </SectionRoleWrapper>
+                <SectionRoleWrapper SectionId="/Perform">
+                    <li class="sidebar-item @ActiveClass("/Perform")">
+                        <a href="/Perform" class="sidebar-link">
+                            <i data-lucide="activity"></i><span class="menu-text">ثبت عملکرد</span>
+                        </a>
+                    </li>
+                </SectionRoleWrapper>
+                <SectionRoleWrapper SectionId="/Tools">
+                    <li class="sidebar-item @ActiveClass("/Tools")">
+                        <a href="/Tools" class="sidebar-link">
+                            <i data-lucide="wrench"></i><span class="menu-text">قالب و ابزار</span>
+                        </a>
+                    </li>
+                </SectionRoleWrapper>
+
+                <li class="nav-small-cap"><span class="mini-title">گزارش و مدیریت</span></li>
+                <SectionRoleWrapper SectionId="/Reports">
+                    <li class="sidebar-item @ActiveClass("/Reports")">
+                        <a href="/Reports" class="sidebar-link">
+                            <i data-lucide="bar-chart-3"></i><span class="menu-text">گزارش‌ها</span>
+                        </a>
+                    </li>
+                </SectionRoleWrapper>
+                <SectionRoleWrapper SectionId="/Admin/List">
+                    <li class="sidebar-item @(IsAdminGroup ? "active" : "")">
+                        <button type="button" class="sidebar-link"
+                                aria-expanded="@(IsGroupOpen(AdminsGroup) ? "true" : "false")"
+                                @onclick="() => ToggleGroup(AdminsGroup)">
+                            <i data-lucide="users"></i><span class="menu-text">مدیریت کاربران</span>
+                            <i data-lucide="chevron-down" class="chevron"></i>
+                        </button>
+                        <div class="card-collapse" style="@(IsGroupOpen(AdminsGroup) ? "max-height: 300px;" : "")">
+                            <ul class="items-list">
+                                <li>
+                                    <a href="/Admin/List" class="inner-link @ActiveClass("/Admin/List")">کاربران</a>
+                                </li>
+                                <SectionRoleWrapper SectionId="/Role/List">
+                                    <li>
+                                        <a href="/Role/List" class="inner-link @ActiveClass("/Role/List")">نقش‌ها</a>
+                                    </li>
+                                </SectionRoleWrapper>
+                            </ul>
+                        </div>
+                    </li>
+                </SectionRoleWrapper>
+            </ul>
+        </nav>
+    </div>
+
+    <div class="sidebar-foot">
+        <a href="/Logout" class="btn btn-outline btn-block">
+            <i data-lucide="log-out"></i><span class="menu-text">خروج از حساب</span>
+        </a>
+    </div>
+</aside>
+
+@code {
+    private const string PlanningGroup = "planning";
+    private const string AdminsGroup = "admins";
+    private string? _openGroup;
+
+    private string CurrentPage => "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/');
+
+    private bool IsActive(string page) =>
+        page == "/"
+            ? string.Equals(CurrentPage, "/", StringComparison.OrdinalIgnoreCase)
+            : string.Equals(CurrentPage, page, StringComparison.OrdinalIgnoreCase);
+
+    private string ActiveClass(string page) => IsActive(page) ? "active" : "";
+
+    private bool GroupActive(string page) => IsActive(page);
+
+    private bool IsAdminGroup =>
+        CurrentPage.StartsWith("/Admin/List", StringComparison.OrdinalIgnoreCase)
+        || CurrentPage.StartsWith("/Admin/Detail", StringComparison.OrdinalIgnoreCase)
+        || CurrentPage.StartsWith("/Role/List", StringComparison.OrdinalIgnoreCase);
+
+    private bool IsGroupOpen(string group) =>
+        _openGroup == group
+        || (group == PlanningGroup && GroupActive("/Planning"))
+        || (group == AdminsGroup && IsAdminGroup);
+
+    private void ToggleGroup(string group)
+    {
+        _openGroup = _openGroup == group ? null : group;
+    }
+
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        _openGroup = null;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+    }
+}
