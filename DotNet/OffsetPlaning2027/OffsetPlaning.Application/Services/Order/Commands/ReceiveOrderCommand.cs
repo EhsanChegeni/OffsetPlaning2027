@@ -1,4 +1,5 @@
 using MediatR;
+using OffsetPlaning.Domain.Interfaces;
 using OffsetPlaning.Dto.Order;
 
 namespace OffsetPlaning.Application.Services.Order.Commands
@@ -9,22 +10,31 @@ namespace OffsetPlaning.Application.Services.Order.Commands
         public int Section { get; set; }
         public int DocNumber { get; set; }
         public string ReceiveDate { get; set; } = string.Empty;
-
-        /// <summary>لیست OrderRowهای انتخاب‌شده به‌صورت "1,2,3"؛ برای هیچ ردیفی "0".</summary>
         public string? ProductRows { get; set; }
 
-        /// <summary>کد کاربر تدوین؛ مطابق WinForms پیش‌فرض 6210.</summary>
-        public string UserCode { get; set; } = "6210";
-
-        public ReceiveOrderCommand(int saleYear, int section, int docNumber, string receiveDate, string? productRows, string? userCode = null)
+        public ReceiveOrderCommand(int saleYear, int section, int docNumber, string receiveDate, string? productRows)
         {
             SaleYear = saleYear;
             Section = section;
             DocNumber = docNumber;
             ReceiveDate = receiveDate;
             ProductRows = productRows;
-            if (!string.IsNullOrWhiteSpace(userCode))
-                UserCode = userCode;
+        }
+    }
+
+    public class ReceiveOrderCommandHandler : IRequestHandler<ReceiveOrderCommand, OrderReceiveResultDto>
+    {
+        private readonly IOrderRepository _repository;
+
+        public ReceiveOrderCommandHandler(IOrderRepository repository)
+        {
+            _repository = repository;
+        }
+
+        public async Task<OrderReceiveResultDto> Handle(ReceiveOrderCommand request, CancellationToken cancellationToken)
+        {
+            return await _repository.ReceiveOrder(request.SaleYear, request.Section, request.DocNumber,
+                request.ReceiveDate, request.ProductRows);
         }
     }
 }

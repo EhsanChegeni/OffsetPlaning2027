@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
 using OffsetPlaning.Application.Services.Admin.Queries;
 using OffsetPlaning.Dto;
+using OffsetPlaning.Services.Notifications;
 
 namespace OffsetPlaning.Components.Pages.Admin
 {
@@ -12,7 +13,7 @@ namespace OffsetPlaning.Components.Pages.Admin
         protected override string PageUrl => "/Admin/Detail";
         [Parameter] public int? AdminId { get; set; }
         [Inject] public IMediator Mediator { get; set; } = default!;
-        public Dto.MessageDto? Message { get; set; }
+        [Inject] public IToastService Toast { get; set; } = default!;
         public Dto.Admin.GetAdminDto? Admin { get; set; }
         public IReadOnlyList<Dto.Role.ListDto>? Roles { get; set; }
 
@@ -27,14 +28,14 @@ namespace OffsetPlaning.Components.Pages.Admin
         public async Task Update()
         {
             if (Admin == null) return;
-            Message = null;
             var result = await Mediator.Send(new Application.Services.Admin.Commands.UpdateCommand(Admin));
-            if (!result.Status)
-            {
-                Message = new MessageDto(result.Message);
-                return;
-            }
-            Message = new MessageDto(MessageStatus.success, result.Message);
+            Notify(result);
+        }
+
+        private void Notify(ResultDto result)
+        {
+            if (result.Status) Toast.Success(result.Message);
+            else Toast.Error(result.Message);
         }
     }
 }

@@ -17,7 +17,7 @@ GO
 --    تشخیص پیش‌فرض «محصول»: UnitPrice <> 1  (مطابق frmMTW1؛ UnitPrice در خروجی برگردانده نمی‌شود)
 --    مونتاژ (MouldNo): همان فرمول Sp_OrderList / TFV_Offset_ScheduleInfo
 --    تعداد تعدیل (AdaptQty): از Integration.vw_ERP_OrderAdaptations
---    تلورانس تولید: از PlanOffsetBuildToleranceTemporary (منطق SP_GetAllowToleranceTemporary در WinForms)
+--    تلورانس تولید: از تابع مشترک dbo.fn_GetAllowTolerance (منطق SP_GetAllowToleranceTemporary در WinForms)
 --      درصد از مشتری/تیراژ برگ/داشتن LocalUV؛ مقدار مجاز = (تیراژ + تعدیل) × (1 + درصد/100)
 -- ------------------------------------------------------------
 CREATE OR ALTER PROC [dbo].[Sp_OrderReceiveInfo]
@@ -131,29 +131,19 @@ BEGIN
         c.Store,
         c.MouldNo,
         c.AdaptQty,
-        CAST(ISNULL(tol.AllowTolerance, 0) AS DECIMAL(5, 1)) AS AllowTolerance,
-        CAST(c.NetQty * (1 + ISNULL(tol.AllowTolerance, 0) / 100.0) AS DECIMAL(18, 4)) AS ToleranceQty,
+        CAST(tol.AllowTolerance AS DECIMAL(5, 1)) AS AllowTolerance,
+        CAST(c.NetQty * (1 + tol.AllowTolerance / 100.0) AS DECIMAL(18, 4)) AS ToleranceQty,
         c.LengthSheet,
         c.WidthSheet,
         c.ColorQty,
         c.PrintCartNo,
         c.IdPrint
     FROM Calculated AS c
-    OUTER APPLY (
-        SELECT TOP (1) t.AllowTolerance
-        FROM dbo.PlanOffsetBuildToleranceTemporary AS t
-        WHERE (t.CustomerId = c.CustomerId OR t.CustomerId = 0)
-          AND t.Active = 1
-          AND (t.HaveUV = CASE WHEN c.LocalUV = 1 THEN 1 ELSE 0 END OR t.HaveUV = -1)
-          AND (
-                ((t.MinOrderQty <= CAST(c.NetQty / CASE WHEN ISNULL(c.MouldNo, 0) = 0 THEN 1 ELSE c.MouldNo END AS INT)
-                  AND t.MinOrderQty <> -1)
-                 OR t.MinOrderQty = -1)
-                AND ((t.MaxOrderQty >= CAST(c.NetQty / CASE WHEN ISNULL(c.MouldNo, 0) = 0 THEN 1 ELSE c.MouldNo END AS INT)
-                      AND t.MaxOrderQty <> -1)
-                     OR t.MaxOrderQty = -1)
-              )
-        ORDER BY CASE WHEN t.CustomerId = c.CustomerId THEN 0 ELSE 1 END, t.MaxOrderQty ASC
+    CROSS APPLY (
+        SELECT dbo.fn_GetAllowTolerance(
+            c.CustomerId,
+            CAST(c.NetQty / CASE WHEN ISNULL(c.MouldNo, 0) = 0 THEN 1 ELSE c.MouldNo END AS INT),
+            CASE WHEN c.LocalUV = 1 THEN 1 ELSE 0 END) AS AllowTolerance
     ) AS tol
     ORDER BY c.Seq;
 END
@@ -191,7 +181,7 @@ BEGIN
             SELECT CAST(NULL AS NVARCHAR(50)) AS ItemProd, CAST(NULL AS NVARCHAR(200)) AS ProductName,
                    CAST(NULL AS INT) AS Priority, CAST(NULL AS INT) AS ProductProcessId,
                    CAST(NULL AS NVARCHAR(200)) AS StepName, CAST(NULL AS NVARCHAR(200)) AS ProcessName,
-                   CAST(NULL AS NVARCHAR(100)) AS MachineId, CAST(NULL AS INT) AS NextProductProcessId,
+                   CAST(NULL AS NVARCHAR(100)) AS MachineId,
                    CAST(NULL AS SMALLINT) AS Version
             WHERE 1 = 0;
             RETURN;
@@ -279,7 +269,7 @@ BEGIN
             SELECT CAST(NULL AS NVARCHAR(50)) AS ItemProd, CAST(NULL AS NVARCHAR(200)) AS ProductName,
                    CAST(NULL AS INT) AS Priority, CAST(NULL AS INT) AS ProductProcessId,
                    CAST(NULL AS NVARCHAR(200)) AS StepName, CAST(NULL AS NVARCHAR(200)) AS ProcessName,
-                   CAST(NULL AS NVARCHAR(100)) AS MachineId, CAST(NULL AS INT) AS NextProductProcessId,
+                   CAST(NULL AS NVARCHAR(100)) AS MachineId,
                    CAST(NULL AS SMALLINT) AS Version
             WHERE 1 = 0;
             RETURN;
@@ -313,7 +303,7 @@ BEGIN
             @ReceiveDate = @ReceiveDate,
             @UserCode = @UserCode;
 
-        -- 3) تکنولوژی ساخت: PlanMTOrder + PlanMTItem
+        -- 3) تکنولوژی ساخت: PlanMTOrder + PlanMTItem بر اساس تنظیمات صفحهٔ «تنظیمات تکنولوژی ساخت»
         CREATE TABLE #Steps (
             Priority INT NOT NULL,
             ItemProd NVARCHAR(50) COLLATE DATABASE_DEFAULT NOT NULL,
@@ -324,11 +314,36 @@ BEGIN
             Section SMALLINT NOT NULL
         );
 
+        DECLARE @Settings TABLE (
+            ProductProcessId INT NOT NULL,
+            Priority INT NOT NULL,
+            Active BIT NOT NULL,
+            UseAllMachines BIT NOT NULL
+        );
+        INSERT INTO @Settings (ProductProcessId, Priority, Active, UseAllMachines)
+        SELECT ProductProcessId, Priority, Active, UseAllMachines
+        FROM dbo.PlanMTProcessSetting
+        WHERE Section = @Section AND Active = 1;
+
+        DECLARE @Conds TABLE (
+            ProductProcessId INT NOT NULL,
+            GroupNo INT NOT NULL,
+            OrderField NVARCHAR(50) COLLATE DATABASE_DEFAULT NOT NULL,
+            Operator NVARCHAR(20) COLLATE DATABASE_DEFAULT NOT NULL,
+            Value NVARCHAR(100) COLLATE DATABASE_DEFAULT NULL
+        );
+        INSERT INTO @Conds (ProductProcessId, GroupNo, OrderField, Operator, Value)
+        SELECT ProductProcessId, GroupNo, OrderField, Operator, Value
+        FROM dbo.PlanMTProcessCondition
+        WHERE Section = @Section;
+
+        DECLARE @Eval TABLE (ProductProcessId INT NOT NULL, Priority INT NOT NULL, UseAllMachines BIT NOT NULL, Triggered BIT NOT NULL);
+
         DECLARE @OrderRow INT, @Item NVARCHAR(50), @ProductName NVARCHAR(200), @Store INT,
                 @Length FLOAT, @ColorQty INT, @IdPrint NVARCHAR(50), @DownColor DECIMAL(18, 4),
                 @LocalVarnished BIT, @Uv BIT, @UVPrint BIT, @LocalUV BIT, @Inlay BIT, @Silver BIT,
                 @FittingBox BIT, @Windowich BIT, @JointTypeId INT, @OrderDot NVARCHAR(100),
-                @Version SMALLINT, @Priority INT, @M NVARCHAR(100), @Next INT, @LimitLen FLOAT, @LimitCol INT;
+                @Version SMALLINT, @Priority INT, @M NVARCHAR(100), @Proc INT, @ProcPriority INT, @UseAll BIT;
 
         DECLARE cur CURSOR LOCAL FAST_FORWARD FOR
             SELECT OrderRow, ItemProd, ProductName, Store, LengthSheet, ColorQty, IdPrint, DownColor,
@@ -359,367 +374,96 @@ BEGIN
 
             SET @Priority = 0;
 
-            -- برش (ثابت مطابق WinForms)
-            INSERT INTO #Steps VALUES (@Priority, @Item, 21, N'SHEETER', 8, @Version, @Section); SET @Priority += 1;
-            INSERT INTO #Steps VALUES (@Priority, @Item, 21, N'PolarEMC', 8, @Version, @Section); SET @Priority += 1;
-            INSERT INTO #Steps VALUES (@Priority, @Item, 21, N'polar1151', 8, @Version, @Section); SET @Priority += 1;
+            -- ارزیابی شرط‌های فرآیندها برای این محصول: گروه‌ها OR و شرط‌های هر گروه AND
+            DELETE FROM @Eval;
+            INSERT INTO @Eval (ProductProcessId, Priority, UseAllMachines, Triggered)
+            SELECT s.ProductProcessId, s.Priority, s.UseAllMachines,
+                   CASE WHEN EXISTS (
+                       SELECT 1
+                       FROM @Conds c
+                       WHERE c.ProductProcessId = s.ProductProcessId
+                       GROUP BY c.GroupNo
+                       HAVING SUM(CASE WHEN dbo.fn_PlanMTConditionMatch(
+                                           c.OrderField, c.Operator, c.Value,
+                                           @ColorQty, @IdPrint, @DownColor,
+                                           @LocalVarnished, @Uv, @UVPrint, @LocalUV,
+                                           @Inlay, @Silver, @FittingBox, @Windowich,
+                                           @JointTypeId, @OrderDot, @Length,
+                                           @CountItem, @CountProduct) = 1 THEN 0 ELSE 1 END) = 0
+                   ) THEN 1 ELSE 0 END
+            FROM @Settings s;
 
-            -- چاپ
-            IF @ColorQty >= 1 OR (NULLIF(LTRIM(RTRIM(ISNULL(@IdPrint, N''))), N'') IS NOT NULL
-                                  AND LTRIM(RTRIM(@IdPrint)) <> N'NULL')
+            DECLARE procCur CURSOR LOCAL FAST_FORWARD FOR
+                SELECT ProductProcessId, Priority, UseAllMachines
+                FROM @Eval WHERE Triggered = 1
+                ORDER BY Priority, ProductProcessId;
+            OPEN procCur;
+            FETCH NEXT FROM procCur INTO @Proc, @ProcPriority, @UseAll;
+
+            WHILE @@FETCH_STATUS = 0
             BEGIN
-                SET @M = NULL;
-                SELECT TOP 1 @M = pml.MachineId
-                FROM dbo.PlanProductionMachineProcess ppm
-                INNER JOIN dbo.PlanProductionMachineLimit pml
-                    ON LTRIM(RTRIM(pml.MachineId)) = LTRIM(RTRIM(ppm.MachineId))
-                WHERE ppm.ProductProcessId = 22 AND pml.MaxLength >= @Length AND pml.ColorQty >= @ColorQty
-                ORDER BY ppm.Priority;
-                IF @M IS NULL
-                    SELECT TOP 1 @M = MachineId FROM dbo.PlanProductionMachineProcess
-                    WHERE ProductProcessId = 22 ORDER BY Priority;
-
-                IF @M IS NOT NULL
+                IF @UseAll = 1
                 BEGIN
-                    IF @DownColor IS NOT NULL AND @DownColor <> 0
+                    DECLARE machCur CURSOR LOCAL FAST_FORWARD FOR
+                        SELECT MachineId
+                        FROM dbo.PlanProductionMachineProcess
+                        WHERE ProductProcessId = @Proc
+                        ORDER BY ISNULL(Priority, 2147483647), MachineId;
+                    OPEN machCur;
+                    FETCH NEXT FROM machCur INTO @M;
+                    WHILE @@FETCH_STATUS = 0
                     BEGIN
-                        INSERT INTO #Steps VALUES (@Priority, @Item, 22, @M, 23, @Version, @Section);
+                        INSERT INTO #Steps VALUES (@Priority, @Item, @Proc, @M, 0, @Version, @Section);
                         SET @Priority += 1;
-
-                        SET @M = NULL;
-                        SELECT TOP 1 @M = pml.MachineId
-                        FROM dbo.PlanProductionMachineProcess ppm
-                        INNER JOIN dbo.PlanProductionMachineLimit pml
-                            ON LTRIM(RTRIM(pml.MachineId)) = LTRIM(RTRIM(ppm.MachineId))
-                        WHERE ppm.ProductProcessId = 23 AND pml.MaxLength >= @Length AND pml.ColorQty >= @ColorQty
-                        ORDER BY ppm.Priority;
-                        IF @M IS NULL
-                            SELECT TOP 1 @M = MachineId FROM dbo.PlanProductionMachineProcess
-                            WHERE ProductProcessId = 23 ORDER BY Priority;
-
-                        IF @M IS NOT NULL
-                        BEGIN
-                            IF @LocalVarnished = 1
-                            BEGIN
-                                INSERT INTO #Steps VALUES (@Priority, @Item, 23, @M, 24, @Version, @Section);
-                                SET @Priority += 1;
-                            END
-                            IF @Uv = 1
-                            BEGIN
-                                INSERT INTO #Steps VALUES (@Priority, @Item, 23, @M, 25, @Version, @Section);
-                                SET @Priority += 1;
-                            END
-                            ELSE IF @UVPrint = 1
-                            BEGIN
-                                INSERT INTO #Steps VALUES (@Priority, @Item, 23, @M, 32, @Version, @Section);
-                                SET @Priority += 1;
-                            END
-                            ELSE IF @LocalUV = 1
-                            BEGIN
-                                INSERT INTO #Steps VALUES (@Priority, @Item, 23, @M, 25, @Version, @Section);
-                                SET @Priority += 1;
-                            END
-                            ELSE IF @Inlay = 1
-                            BEGIN
-                                IF @LocalVarnished = 0 AND @Uv = 0
-                                BEGIN
-                                    INSERT INTO #Steps VALUES (@Priority, @Item, 23, @M, 26, @Version, @Section);
-                                    SET @Priority += 1;
-                                END
-                            END
-                            ELSE IF @Silver = 1
-                            BEGIN
-                                IF @LocalVarnished = 0 AND @Uv = 0
-                                BEGIN
-                                    INSERT INTO #Steps VALUES (@Priority, @Item, 23, @M, 48, @Version, @Section);
-                                    SET @Priority += 1;
-                                END
-                            END
-                            ELSE IF @LocalVarnished = 0 AND @Uv = 0
-                            BEGIN
-                                INSERT INTO #Steps VALUES (@Priority, @Item, 23, @M, 27, @Version, @Section);
-                                SET @Priority += 1;
-                            END
-                        END
+                        FETCH NEXT FROM machCur INTO @M;
                     END
-                    ELSE
-                    BEGIN
-                        -- @M همان دستگاه چاپ رو (فرآیند 22) است
-                        IF @LocalVarnished = 1
-                        BEGIN
-                            INSERT INTO #Steps VALUES (@Priority, @Item, 22, @M, 24, @Version, @Section);
-                            SET @Priority += 1;
-                        END
-                        ELSE IF @Uv = 1
-                        BEGIN
-                            INSERT INTO #Steps VALUES (@Priority, @Item, 22, @M, 25, @Version, @Section);
-                            SET @Priority += 1;
-                        END
-                        ELSE IF @UVPrint = 1
-                        BEGIN
-                            INSERT INTO #Steps VALUES (@Priority, @Item, 22, @M, 32, @Version, @Section);
-                            SET @Priority += 1;
-                        END
-                        ELSE IF @LocalUV = 1
-                        BEGIN
-                            INSERT INTO #Steps VALUES (@Priority, @Item, 22, @M, 25, @Version, @Section);
-                            SET @Priority += 1;
-                        END
-                        ELSE IF @Inlay = 1
-                        BEGIN
-                            IF @LocalVarnished = 0 AND @Uv = 0
-                            BEGIN
-                                INSERT INTO #Steps VALUES (@Priority, @Item, 22, @M, 26, @Version, @Section);
-                                SET @Priority += 1;
-                            END
-                        END
-                        ELSE IF @Silver = 1
-                        BEGIN
-                            IF @LocalVarnished = 0 AND @Uv = 0
-                            BEGIN
-                                INSERT INTO #Steps VALUES (@Priority, @Item, 22, @M, 48, @Version, @Section);
-                                SET @Priority += 1;
-                            END
-                        END
-                        ELSE IF @LocalVarnished = 0 AND @Uv = 0
-                        BEGIN
-                            INSERT INTO #Steps VALUES (@Priority, @Item, 22, @M, 27, @Version, @Section);
-                            SET @Priority += 1;
-                        END
-                    END
+                    CLOSE machCur;
+                    DEALLOCATE machCur;
                 END
-
-                -- پس از چاپ: ورنی موضعی
-                IF @LocalVarnished = 1
+                ELSE
                 BEGIN
-                    SELECT TOP 1 @M = MachineId FROM dbo.PlanProductionMachineProcess
-                    WHERE ProductProcessId = 24 ORDER BY Priority;
+                    SET @M = NULL;
+                    SELECT TOP 1 @M = ppm.MachineId
+                    FROM dbo.PlanProductionMachineProcess ppm
+                    LEFT JOIN dbo.PlanProductionMachineLimit pml
+                        ON LTRIM(RTRIM(pml.MachineId)) = LTRIM(RTRIM(ppm.MachineId))
+                    WHERE ppm.ProductProcessId = @Proc
+                      AND (pml.id IS NULL
+                           OR ((pml.MaxLength IS NULL OR pml.MaxLength >= @Length)
+                               AND (pml.ColorQty IS NULL OR pml.ColorQty >= @ColorQty)
+                               AND (pml.JoinType IS NULL
+                                    OR LTRIM(RTRIM(pml.JoinType)) = N''
+                                    OR LTRIM(RTRIM(pml.JoinType)) = CAST(@JointTypeId AS NVARCHAR(10)))))
+                    ORDER BY ISNULL(ppm.Priority, 2147483647), ppm.MachineId;
+
+                    IF @M IS NULL
+                        SELECT TOP 1 @M = MachineId
+                        FROM dbo.PlanProductionMachineProcess
+                        WHERE ProductProcessId = @Proc
+                        ORDER BY ISNULL(Priority, 2147483647), MachineId;
+
                     IF @M IS NOT NULL
                     BEGIN
-                        IF @Inlay = 1 OR @Silver = 1
-                        BEGIN
-                            IF @Uv = 1
-                            BEGIN
-                                INSERT INTO #Steps VALUES (@Priority, @Item, 24, @M, 25, @Version, @Section);
-                                SET @Priority += 1;
-                            END
-                            ELSE IF @Inlay = 1
-                            BEGIN
-                                INSERT INTO #Steps VALUES (@Priority, @Item, 24, @M, 26, @Version, @Section);
-                                SET @Priority += 1;
-                            END
-                            ELSE IF @Silver = 1
-                            BEGIN
-                                INSERT INTO #Steps VALUES (@Priority, @Item, 24, @M, 48, @Version, @Section);
-                                SET @Priority += 1;
-                            END
-                        END
-                        ELSE
-                        BEGIN
-                            INSERT INTO #Steps VALUES (@Priority, @Item, 24, @M, 27, @Version, @Section);
-                            SET @Priority += 1;
-                        END
-                    END
-                END
-
-                -- پس از چاپ: یووی
-                IF @Uv = 1
-                BEGIN
-                    SELECT TOP 1 @M = MachineId FROM dbo.PlanProductionMachineProcess
-                    WHERE ProductProcessId = 25 ORDER BY Priority;
-                    IF @M IS NOT NULL
-                    BEGIN
-                        IF @Inlay = 1
-                        BEGIN
-                            INSERT INTO #Steps VALUES (@Priority, @Item, 25, @M, 26, @Version, @Section);
-                            SET @Priority += 1;
-                        END
-                        ELSE IF @Silver = 1
-                        BEGIN
-                            INSERT INTO #Steps VALUES (@Priority, @Item, 25, @M, 48, @Version, @Section);
-                            SET @Priority += 1;
-                        END
-                        ELSE
-                        BEGIN
-                            INSERT INTO #Steps VALUES (@Priority, @Item, 25, @M, 27, @Version, @Section);
-                            SET @Priority += 1;
-                        END
-                    END
-                END
-
-                IF @Uv = 0 AND @LocalVarnished = 0 AND @Inlay = 1
-                BEGIN
-                    SELECT TOP 1 @M = MachineId FROM dbo.PlanProductionMachineProcess
-                    WHERE ProductProcessId = 30 ORDER BY Priority;
-                    IF @M IS NOT NULL
-                    BEGIN
-                        INSERT INTO #Steps VALUES (@Priority, @Item, 30, @M, 30, @Version, @Section);
+                        INSERT INTO #Steps VALUES (@Priority, @Item, @Proc, @M, 0, @Version, @Section);
                         SET @Priority += 1;
                     END
                 END
+
+                FETCH NEXT FROM procCur INTO @Proc, @ProcPriority, @UseAll;
             END
+            CLOSE procCur;
+            DEALLOCATE procCur;
 
-            -- مراحل تکمیلی
-            IF @UVPrint = 1
-            BEGIN
-                SELECT TOP 1 @M = MachineId FROM dbo.PlanProductionMachineProcess
-                WHERE ProductProcessId = 32 ORDER BY Priority;
-                IF @M IS NOT NULL
-                BEGIN
-                    SET @Next = 29;
-                    IF @LocalUV = 1 SET @Next = 25;
-                    ELSE IF @FittingBox = 1 SET @Next = 27;
-                    ELSE IF @Windowich = 1 SET @Next = 28;
-                    INSERT INTO #Steps VALUES (@Priority, @Item, 32, @M, @Next, @Version, @Section);
-                    SET @Priority += 1;
-                END
-            END
-
-            IF @LocalUV = 1
-            BEGIN
-                SELECT TOP 1 @M = MachineId FROM dbo.PlanProductionMachineProcess
-                WHERE ProductProcessId = 25 ORDER BY Priority;
-                IF @M IS NOT NULL
-                BEGIN
-                    SET @Next = 29;
-                    IF @FittingBox = 1 SET @Next = 27;
-                    ELSE IF @Windowich = 1 SET @Next = 28;
-                    INSERT INTO #Steps VALUES (@Priority, @Item, 25, @M, @Next, @Version, @Section);
-                    SET @Priority += 1;
-                END
-            END
-
-            IF @Inlay = 1
-            BEGIN
-                SELECT TOP 1 @M = MachineId FROM dbo.PlanProductionMachineProcess
-                WHERE ProductProcessId = 26 ORDER BY Priority;
-                IF @M IS NOT NULL
-                BEGIN
-                    IF @Silver = 1
-                    BEGIN
-                        INSERT INTO #Steps VALUES (@Priority, @Item, 26, @M, 48, @Version, @Section);
-                        SET @Priority += 1;
-                    END
-                    SET @Next = 29;
-                    IF @FittingBox = 1 SET @Next = 27;
-                    ELSE IF @Windowich = 1 SET @Next = 28;
-                    INSERT INTO #Steps VALUES (@Priority, @Item, 26, @M, @Next, @Version, @Section);
-                    SET @Priority += 1;
-                END
-            END
-
-            IF @Silver = 1
-            BEGIN
-                SELECT TOP 1 @M = MachineId FROM dbo.PlanProductionMachineProcess
-                WHERE ProductProcessId = 48 ORDER BY Priority;
-                IF @M IS NOT NULL
-                BEGIN
-                    SET @Next = 29;
-                    IF @FittingBox = 1 SET @Next = 27;
-                    ELSE IF @Windowich = 1 SET @Next = 28;
-                    INSERT INTO #Steps VALUES (@Priority, @Item, 48, @M, @Next, @Version, @Section);
-                    SET @Priority += 1;
-                END
-            END
-
-            -- دایکات
-            IF @FittingBox = 1 OR (NULLIF(LTRIM(RTRIM(ISNULL(@OrderDot, N''))), N'') IS NOT NULL
-                                   AND LTRIM(RTRIM(@OrderDot)) <> N'NULL')
-            BEGIN
-                SET @LimitLen = CASE WHEN @Length > 240 THEN 241 ELSE 810 END;
-                SET @LimitCol = CASE WHEN @Length > 240 THEN 1421 ELSE 240 END;
-                SET @M = NULL;
-                SELECT TOP 1 @M = pml.MachineId
-                FROM dbo.PlanProductionMachineProcess ppm
-                INNER JOIN dbo.PlanProductionMachineLimit pml
-                    ON LTRIM(RTRIM(pml.MachineId)) = LTRIM(RTRIM(ppm.MachineId))
-                WHERE ppm.ProductProcessId = 27 AND pml.MaxLength >= @LimitLen AND pml.ColorQty >= @LimitCol
-                ORDER BY ppm.Priority;
-                IF @M IS NULL
-                    SELECT TOP 1 @M = MachineId FROM dbo.PlanProductionMachineProcess
-                    WHERE ProductProcessId = 27 ORDER BY Priority;
-                IF @M IS NOT NULL
-                BEGIN
-                    IF @Windowich = 1
-                    BEGIN
-                        INSERT INTO #Steps VALUES (@Priority, @Item, 27, @M, 28, @Version, @Section);
-                        SET @Priority += 1;
-                    END
-                    ELSE IF ISNULL(@JointTypeId, 0) > 3
-                    BEGIN
-                        INSERT INTO #Steps VALUES (@Priority, @Item, 27, @M, 29, @Version, @Section);
-                        SET @Priority += 1;
-                    END
-                    ELSE IF @Windowich = 0 AND NOT (ISNULL(@JointTypeId, 0) >= 1 AND @CountItem <> 0)
-                    BEGIN
-                        INSERT INTO #Steps VALUES (@Priority, @Item, 27, @M, 30, @Version, @Section);
-                        SET @Priority += 1;
-                    END
-                    ELSE IF NOT (ISNULL(@JointTypeId, 0) < 1)
-                    BEGIN
-                        INSERT INTO #Steps VALUES (@Priority, @Item, 27, @M, 0, @Version, @Section);
-                        SET @Priority += 1;
-                    END
-                END
-            END
-
-            -- پنجره (ویندوپچ)
-            IF @Windowich = 1
-            BEGIN
-                SELECT TOP 1 @M = MachineId FROM dbo.PlanProductionMachineProcess
-                WHERE ProductProcessId = 28 ORDER BY Priority;
-                IF @M IS NOT NULL
-                BEGIN
-                    IF ISNULL(@JointTypeId, 0) > 0
-                    BEGIN
-                        INSERT INTO #Steps VALUES (@Priority, @Item, 28, @M, 29, @Version, @Section);
-                        SET @Priority += 1;
-                    END
-                    ELSE IF NOT (ISNULL(@JointTypeId, 0) >= 1 AND @CountItem <> 0)
-                    BEGIN
-                        INSERT INTO #Steps VALUES (@Priority, @Item, 28, @M, 30, @Version, @Section);
-                        SET @Priority += 1;
-                    END
-                END
-            END
-
-            -- نوع اتصال > 3
-            IF ISNULL(@JointTypeId, 0) > 3 AND @CountItem <> 0
-            BEGIN
-                SET @M = NULL;
-                SELECT TOP 1 @M = pml.MachineId
-                FROM dbo.PlanProductionMachineProcess ppm
-                INNER JOIN dbo.PlanProductionMachineLimit pml
-                    ON LTRIM(RTRIM(pml.MachineId)) = LTRIM(RTRIM(ppm.MachineId))
-                WHERE ppm.ProductProcessId = 29
-                  AND LTRIM(RTRIM(ISNULL(pml.JoinType, N''))) = CAST(@JointTypeId AS NVARCHAR(10))
-                ORDER BY ppm.Priority;
-                IF @M IS NULL
-                    SELECT TOP 1 @M = MachineId FROM dbo.PlanProductionMachineProcess
-                    WHERE ProductProcessId = 29 ORDER BY Priority;
-                IF @M IS NOT NULL
-                BEGIN
-                    IF ISNULL(@JointTypeId, 0) < 1
-                    BEGIN
-                        INSERT INTO #Steps VALUES (@Priority, @Item, 29, @M, 30, @Version, @Section);
-                        SET @Priority += 1;
-                    END
-                    ELSE
-                    BEGIN
-                        INSERT INTO #Steps VALUES (@Priority, @Item, 29, @M, 0, @Version, @Section);
-                        SET @Priority += 1;
-                    END
-                END
-            END
-
-            -- پوشال و بسته‌بندی
-            SELECT TOP 1 @M = MachineId FROM dbo.PlanProductionMachineProcess
-            WHERE ProductProcessId = 31 ORDER BY Priority;
-            IF @M IS NOT NULL
-            BEGIN
-                INSERT INTO #Steps VALUES (@Priority, @Item, 31, @M, 0, @Version, @Section);
-                SET @Priority += 1;
-            END
+            -- زنجیرهٔ مرحلهٔ بعد برای سازگاری با WinForms/SPهای قدیمی
+            UPDATE s
+            SET NextProductProcessId = ISNULL((
+                SELECT TOP 1 n.ProductProcessId
+                FROM #Steps n
+                WHERE n.ItemProd = s.ItemProd AND n.Version = s.Version AND n.Section = s.Section
+                  AND n.Priority > s.Priority
+                ORDER BY n.Priority), 0)
+            FROM #Steps s
+            WHERE s.ItemProd = @Item AND s.Version = @Version AND s.Section = @Section;
 
             FETCH NEXT FROM cur INTO @OrderRow, @Item, @ProductName, @Store, @Length, @ColorQty, @IdPrint,
                 @DownColor, @LocalVarnished, @Uv, @UVPrint, @LocalUV, @Inlay, @Silver, @FittingBox,
@@ -775,7 +519,6 @@ BEGIN
             CAST(ps.ProductStepName AS NVARCHAR(200)) AS StepName,
             CAST(pp.ProductProcessName AS NVARCHAR(200)) AS ProcessName,
             CAST(s.MachineId AS NVARCHAR(100)) AS MachineId,
-            CAST(s.NextProductProcessId AS INT) AS NextProductProcessId,
             CAST(s.Version AS SMALLINT) AS Version
         FROM UniqueSteps s
         OUTER APPLY (SELECT TOP 1 i2.ProductName FROM #Items i2 WHERE i2.ItemProd = s.ItemProd) i
@@ -790,7 +533,7 @@ BEGIN
         SELECT CAST(NULL AS NVARCHAR(50)) AS ItemProd, CAST(NULL AS NVARCHAR(200)) AS ProductName,
                CAST(NULL AS INT) AS Priority, CAST(NULL AS INT) AS ProductProcessId,
                CAST(NULL AS NVARCHAR(200)) AS StepName, CAST(NULL AS NVARCHAR(200)) AS ProcessName,
-               CAST(NULL AS NVARCHAR(100)) AS MachineId, CAST(NULL AS INT) AS NextProductProcessId,
+               CAST(NULL AS NVARCHAR(100)) AS MachineId,
                CAST(NULL AS SMALLINT) AS Version
         WHERE 1 = 0;
     END CATCH

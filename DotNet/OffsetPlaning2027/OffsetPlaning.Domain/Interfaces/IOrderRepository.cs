@@ -10,7 +10,7 @@ namespace OffsetPlaning.Domain.Interfaces
         Task<OrderJobTicketDto?> GetJobTicket(int saleYear, int docNumber, string itemNo);
         Task<int> GetDailySheet(int saleYear, int section, string date);
         Task<OrderReceiveInfoDto?> GetReceiveInfo(int saleYear, int section, int docNumber);
-        Task<OrderReceiveResultDto> ReceiveOrder(int saleYear, int section, int docNumber, string receiveDate, string? productRows, string? userCode);
-        Task<MessageDto> RemoveReceive(int saleYear, int section, int docNumber);
+        Task<OrderReceiveResultDto> ReceiveOrder(int saleYear, int section, int docNumber, string receiveDate, string? productRows);
+        Task<OrderActionMessageDto> RemoveOrderReceive(int saleYear, int section, int docNumber);
     }
 }

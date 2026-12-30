@@ -1,0 +1,249 @@
+@page "/Settings/Technology"
+@inherits PageAuthorizedComponentBase
+<PageTitle>تنظیمات تکنولوژی ساخت | برنامه‌ریزی و تولید افست</PageTitle>
+<UserRoleWrapper>
+    <div class="page-head">
+        <div>
+            <h1>تنظیمات تکنولوژی ساخت</h1>
+            <nav aria-label="مسیر صفحه">
+                <ol class="breadcrumb-list">
+                    <li class="breadcrumb-item"><a href="/">برنامه‌ریزی افست</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">تنظیمات تکنولوژی ساخت</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="page-head-actions">
+            <button type="button" class="btn btn-outline btn-sm" @onclick="Load" disabled="@Loading">
+                <i data-lucide="refresh-cw"></i> بازخوانی
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" @onclick="Save" disabled="@(Loading || Saving || Settings == null)">
+                <i data-lucide="save"></i> @(Saving ? "در حال ذخیره..." : "ذخیره تنظیمات")
+            </button>
+        </div>
+    </div>
+
+    @if (Loading && Settings == null)
+    {
+        <div class="page-loading"><span>در حال دریافت تنظیمات...</span></div>
+    }
+    else if (Settings != null)
+    {
+        <div class="tabs" role="tablist" aria-label="بخش‌های تنظیمات تکنولوژی ساخت">
+            <button type="button" role="tab" aria-selected="@(ActiveTab == "steps")"
+                    class="tab-btn @(ActiveTab == "steps" ? "is-active" : "")" @onclick='() => ActiveTab = "steps"'>
+                <i data-lucide="list"></i> مراحل تولید
+            </button>
+            <button type="button" role="tab" aria-selected="@(ActiveTab == "processes")"
+                    class="tab-btn @(ActiveTab == "processes" ? "is-active" : "")" @onclick='() => ActiveTab = "processes"'>
+                <i data-lucide="workflow"></i> فرآیندها و اولویت‌بندی
+            </button>
+            @if (SelectedProcess != null)
+            {
+                <button type="button" role="tab" aria-selected="@(ActiveTab == "details")"
+                        class="tab-btn @(ActiveTab == "details" ? "is-active" : "")" @onclick='() => ActiveTab = "details"'>
+                    <i data-lucide="settings-2"></i> جزئیات فرآیند: @SelectedProcess.ProductProcessName
+                </button>
+            }
+        </div>
+
+        <div class="settings-stack">
+            @if (ActiveTab == "steps")
+            {
+                <div class="card">
+                    <div class="card-head">
+                        <h3>مراحل تولید</h3>
+                        <button type="button" class="btn btn-outline btn-sm" @onclick="AddStep">
+                            <i data-lucide="plus"></i> مرحله جدید
+                        </button>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 90px;">کد</th>
+                                    <th>نام مرحله</th>
+                                    <th style="width: 90px;">فعال</th>
+                                    <th style="width: 80px;">حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var step in Settings.Steps)
+                                {
+                                    <tr @key="step">
+                                        <td>@(step.ProductStepId > 0 ? step.ProductStepId.ToString() : "جدید")</td>
+                                        <td>
+                                            <input type="text" class="field-control" @bind="step.ProductStepName" @bind:event="oninput" />
+                                        </td>
+                                        <td><input type="checkbox" @bind="step.Active" /></td>
+                                        <td>
+                                            <button type="button" class="btn btn-ghost btn-sm" style="color: var(--danger);" title="حذف مرحله" @onclick="() => RemoveStep(step)">
+                                                <i data-lucide="trash-2"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+
+            @if (ActiveTab == "processes")
+            {
+                <div class="card">
+                    <div class="card-head">
+                        <h3>فرآیندها و اولویت‌بندی</h3>
+                        <span class="text-sm">ترتیب اجرای فرآیندها هنگام دریافت سفارش از روی ستون «اولویت» تعیین می‌شود. برای دیدن شرط‌ها و دستگاه‌ها روی دکمهٔ «شرط / دستگاه» بزنید.</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 90px;">اولویت</th>
+                                    <th style="width: 75px;">کد</th>
+                                    <th>نام فرآیند</th>
+                                    <th style="width: 170px;">مرحله</th>
+                                    <th style="width: 120px;">همهٔ دستگاه‌ها</th>
+                                    <th style="width: 80px;">فعال</th>
+                                    <th>توضیح</th>
+                                    <th style="width: 130px;">شرط / دستگاه</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var process in Settings.Processes.OrderBy(p => p.Priority).ThenBy(p => p.ProductProcessId))
+                                {
+                                    <tr @key="process" class="@(SelectedProcessId == process.ProductProcessId ? "is-selected" : "")">
+                                        <td><input type="number" class="field-control" style="width: 76px;" @bind="process.Priority" /></td>
+                                        <td>@process.ProductProcessId</td>
+                                        <td><input type="text" class="field-control" @bind="process.ProductProcessName" @bind:event="oninput" /></td>
+                                        <td>
+                                            <select class="field-control" @bind="process.ProductStepId">
+                                                @foreach (var step in Settings.Steps.Where(s => s.ProductStepId > 0))
+                                                {
+                                                    <option value="@step.ProductStepId">@step.ProductStepName</option>
+                                                }
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <label title="همهٔ دستگاه‌های این فرآیند به ترتیب اولویت دستگاه‌ها ثبت شوند (مثل هر سه دستگاه برش)">
+                                                <input type="checkbox" @bind="process.UseAllMachines" /> همه
+                                            </label>
+                                        </td>
+                                        <td><input type="checkbox" @bind="process.Active" /></td>
+                                        <td><input type="text" class="field-control" @bind="process.Notes" @bind:event="oninput" /></td>
+                                        <td>
+                                            <button type="button" class="btn btn-outline btn-sm" @onclick="() => SelectProcess(process.ProductProcessId)">
+                                                <i data-lucide="settings-2"></i>
+                                                @(process.Conditions.Count) شرط / @(process.Machines.Count) دستگاه
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+
+            @if (ActiveTab == "details" && SelectedProcess != null)
+            {
+                <div class="card">
+                    <div class="card-head">
+                        <h3>جزئیات فرآیند: @SelectedProcess.ProductProcessName <span class="badge">@SelectedProcess.ProductProcessId</span></h3>
+                    </div>
+
+                    <div style="padding: 0.25rem 0;">
+                        <h4>شرط‌های فعال‌شدن فرآیند</h4>
+                        <p class="text-sm">
+                            شرط‌های یک گروه (GroupNo مساوی) با هم <strong>AND</strong> و گروه‌های مختلف با هم <strong>OR</strong> ترکیب می‌شوند.
+                            اگر هیچ شرطی ثبت نشود، این فرآیند در دریافت سفارش انتخاب نمی‌شود.
+                        </p>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 90px;">گروه</th>
+                                        <th style="width: 260px;">اطلاعات سفارش</th>
+                                        <th style="width: 200px;">عملگر</th>
+                                        <th>مقدار</th>
+                                        <th style="width: 70px;">حذف</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var condition in SelectedProcess.Conditions.OrderBy(c => c.GroupNo))
+                                    {
+                                        <tr @key="condition">
+                                            <td><input type="number" class="field-control" style="width: 70px;" @bind="condition.GroupNo" /></td>
+                                            <td>
+                                                <select class="field-control" @bind="condition.OrderField">
+                                                    @foreach (var field in OrderFields)
+                                                    {
+                                                        <option value="@field.Value">@field.Label</option>
+                                                    }
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <select class="field-control" @bind="condition.Operator">
+                                                    @foreach (var op in Operators)
+                                                    {
+                                                        <option value="@op.Value">@op.Label</option>
+                                                    }
+                                                </select>
+                                            </td>
+                                            <td><input type="text" class="field-control" @bind="condition.Value" @bind:event="oninput" /></td>
+                                            <td>
+                                                <button type="button" class="btn btn-ghost btn-sm" style="color: var(--danger);" @onclick="() => RemoveCondition(condition)">
+                                                    <i data-lucide="trash-2"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm mt-2" @onclick="AddCondition">
+                            <i data-lucide="plus"></i> افزودن شرط
+                        </button>
+
+                        <h4 class="mt-4">دستگاه‌های فرآیند (به ترتیب اولویت)</h4>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 100px;">اولویت</th>
+                                        <th>دستگاه</th>
+                                        <th style="width: 70px;">حذف</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var machine in SelectedProcess.Machines.OrderBy(m => m.Priority ?? int.MaxValue))
+                                    {
+                                        <tr @key="machine">
+                                            <td><input type="number" class="field-control" style="width: 80px;" @bind="machine.Priority" /></td>
+                                            <td>
+                                                <select class="field-control" @bind="machine.MachineId">
+                                                    @foreach (var option in Settings.AvailableMachines)
+                                                    {
+                                                        <option value="@option.MachineId">@option.MachineName (@option.MachineId)</option>
+                                                    }
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <button type="button" class="btn btn-ghost btn-sm" style="color: var(--danger);" @onclick="() => RemoveMachine(machine)">
+                                                    <i data-lucide="trash-2"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm mt-2" @onclick="AddMachine">
+                            <i data-lucide="plus"></i> افزودن دستگاه
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</UserRoleWrapper>

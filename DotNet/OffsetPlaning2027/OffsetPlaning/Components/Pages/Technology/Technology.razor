@@ -1,0 +1,240 @@
+@page "/Technology"
+@inherits PageAuthorizedComponentBase
+<PageTitle>تکنولوژی ساخت | برنامه‌ریزی و تولید افست</PageTitle>
+<UserRoleWrapper>
+    <div class="page-head">
+        <div>
+            <h1>تکنولوژی ساخت</h1>
+            <nav aria-label="مسیر صفحه">
+                <ol class="breadcrumb-list">
+                    <li class="breadcrumb-item"><a href="/">برنامه‌ریزی افست</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">تکنولوژی ساخت</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="orders-filter">
+            <div class="orders-filter-group">
+                <label class="orders-filter-field">
+                    <span>سال مالی</span>
+                    <input type="number" class="field-control" style="width: 110px;" @bind="SaleYearInput" />
+                </label>
+                <label class="orders-filter-field">
+                    <span>شماره سفارش</span>
+                    <input type="number" class="field-control" style="width: 170px;" @bind="DocNumberInput" @onkeydown="OnDocKeyDown" />
+                </label>
+                <button type="button" class="btn btn-primary btn-sm orders-filter-submit" @onclick="OnSearch" disabled="@Loading">
+                    <i data-lucide="search"></i> نمایش تکنولوژی
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (Loading)
+    {
+        <div class="page-loading"><span>در حال دریافت تکنولوژی ساخت...</span></div>
+    }
+    else if (Order != null)
+    {
+        <div class="card mb-3">
+            <div class="receive-summary">
+                <div class="receive-summary-item"><span class="jt-label">شماره سفارش:</span><span class="jt-value">@Order.DocNumber</span></div>
+                <div class="receive-summary-item"><span class="jt-label">تاریخ سفارش:</span><span class="jt-value">@Order.DocDate</span></div>
+                <div class="receive-summary-item"><span class="jt-label">مشتری:</span><span class="jt-value">@Order.CustomerName</span></div>
+                <div class="receive-summary-item"><span class="jt-label">سال مالی:</span><span class="jt-value">@Order.SaleYear</span></div>
+            </div>
+        </div>
+
+        @if (Order.Items.Count == 0)
+        {
+            <div class="card">
+                <div class="empty-state" style="padding: 2rem 1rem;">
+                    <span class="empty-icon"><i data-lucide="workflow"></i></span>
+                    <h3>برای این سفارش تکنولوژی ساخت ثبت نشده است</h3>
+                    <p class="text-sm">ابتدا سفارش را از صفحهٔ «سفارش‌های فروش» دریافت کنید تا تکنولوژی ساخت آن ساخته شود.</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card mb-3">
+                <div class="card-head">
+                    <h3>اقلام سفارش</h3>
+                    <span class="text-sm">برای دیدن و ویرایش تکنولوژی هر کالا، آن را انتخاب کنید.</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 160px;">کد کالا</th>
+                                <th>شرح کالا</th>
+                                <th style="width: 100px;">ورژن سفارش</th>
+                                <th style="width: 120px;">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Order.Items)
+                            {
+                                <tr @key="item" class="@(SelectedItem != null && SelectedItem.ItemProd == item.ItemProd ? "is-selected" : "")">
+                                    <td>@item.ItemProd</td>
+                                    <td>@item.ProductName</td>
+                                    <td><span class="badge">@item.Version</span></td>
+                                    <td>
+                                        <button type="button" class="btn btn-outline btn-sm" @onclick="() => SelectItem(item)">
+                                            <i data-lucide="settings-2"></i> نمایش
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            @if (SelectedItem != null)
+            {
+                <div class="card">
+                    <div class="card-head">
+                        <h3>تکنولوژی ساخت: @SelectedItem.ItemProd <span class="badge">@SelectedItem.ProductName</span></h3>
+                        <button type="button" class="btn btn-primary btn-sm" @onclick="Save" disabled="@(Saving || LoadingRows || !Dirty)">
+                            <i data-lucide="save"></i> @(Saving ? "در حال ذخیره..." : "ذخیره تغییرات")
+                        </button>
+                    </div>
+
+                    <div class="technology-toolbar">
+                        <label class="orders-filter-field">
+                            <span>نمایش ورژن</span>
+                            <select class="field-control" style="width: 110px;" value="@PreviewVersion" @onchange="OnVersionChanged" disabled="@(LoadingRows || Saving)">
+                                @foreach (var version in SelectedItem.Versions)
+                                {
+                                    <option value="@version">@version</option>
+                                }
+                            </select>
+                        </label>
+                        <span class="badge is-success">ورژن فعلی سفارش: @SelectedItem.Version</span>
+                        @if (IsPreviewDifferent)
+                        {
+                            <button type="button" class="btn btn-outline btn-sm" @onclick="ApplyVersion" disabled="@(SavingVersion || LoadingRows)">
+                                <i data-lucide="check-circle-2"></i> @(SavingVersion ? "در حال اعمال..." : "اعمال این ورژن برای سفارش")
+                            </button>
+                        }
+                    </div>
+                    <p class="text-sm">
+                        هر بار ذخیره، یک ورژن جدید برای این کد کالا ساخته می‌شود و سفارش به آن ورژن وصل می‌شود؛ ورژن‌های قبلی برای سفارش‌های دیگر باقی می‌مانند.
+                        با «نمایش ورژن» می‌توانید ورژن‌های قبلی را ببینید و در صورت نیاز همان را برای این سفارش انتخاب کنید.
+                    </p>
+
+                    @if (LoadingRows)
+                    {
+                        <div class="page-loading"><span>در حال دریافت ردیف‌های ورژن...</span></div>
+                    }
+                    else
+                    {
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 80px;">اولویت</th>
+                                        <th style="width: 180px;">مرحله</th>
+                                        <th>فرآیند</th>
+                                        <th style="width: 220px;">دستگاه</th>
+                                        <th style="width: 150px;">عملیات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (var i = 0; i < Rows.Count; i++)
+                                    {
+                                        var index = i;
+                                        var row = Rows[i];
+                                        <tr @key="row">
+                                            <td>@(index + 1)</td>
+                                            <td>@row.StepName</td>
+                                            <td>@row.ProcessName <span class="text-sm">(@row.ProductProcessId)</span></td>
+                                            <td>@row.MachineId</td>
+                                            <td>
+                                                <div class="row-actions">
+                                                    <button type="button" class="btn btn-ghost btn-sm icon-only" title="بالا" aria-label="بالا"
+                                                            disabled="@(index == 0)" @onclick="() => MoveUp(index)">
+                                                        <i data-lucide="arrow-up"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-ghost btn-sm icon-only" title="پایین" aria-label="پایین"
+                                                            disabled="@(index == Rows.Count - 1)" @onclick="() => MoveDown(index)">
+                                                        <i data-lucide="arrow-down"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-ghost btn-sm icon-only" style="color: var(--danger);" title="حذف" aria-label="حذف"
+                                                            @onclick="() => RemoveRow(index)">
+                                                        <i data-lucide="trash-2"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                    @if (Rows.Count == 0)
+                                    {
+                                        <tr>
+                                            <td colspan="5" class="text-sm">ردیفی وجود ندارد. از بخش «افزودن ردیف» یک فرآیند اضافه کنید.</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h4 class="mt-4">افزودن ردیف</h4>
+                        @if (Order.Processes.Count == 0)
+                        {
+                            <p class="text-sm">فرآیند فعالی در «تنظیمات تکنولوژی ساخت» تعریف نشده است.</p>
+                        }
+                        else
+                        {
+                            <div class="technology-add-row">
+                                <label class="orders-filter-field">
+                                    <span>مرحله و فرآیند</span>
+                                    <select class="field-control" @bind="AddProcessId" @bind:after="OnAddProcessChanged">
+                                        @foreach (var process in Order.Processes)
+                                        {
+                                            <option value="@process.ProductProcessId">@process.StepName — @process.ProcessName</option>
+                                        }
+                                    </select>
+                                </label>
+                                <label class="orders-filter-field">
+                                    <span>دستگاه</span>
+                                    <select class="field-control" @bind="AddMachineId">
+                                        @foreach (var machine in AddMachineOptions)
+                                        {
+                                            <option value="@machine.MachineId">@machine.MachineName (@machine.MachineId)</option>
+                                        }
+                                    </select>
+                                </label>
+                                <button type="button" class="btn btn-outline btn-sm" @onclick="AddRow" disabled="@Saving">
+                                    <i data-lucide="plus"></i> افزودن به لیست
+                                </button>
+                            </div>
+                        }
+                    }
+                </div>
+            }
+        }
+    }
+    else if (HasSearched)
+    {
+        <div class="card">
+            <div class="empty-state" style="padding: 2rem 1rem;">
+                <span class="empty-icon"><i data-lucide="search-x"></i></span>
+                <h3>سفارشی با این شماره پیدا نشد</h3>
+                <p class="text-sm">سال مالی و شماره سفارش را دوباره بررسی کنید.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="empty-state" style="padding: 2rem 1rem;">
+                <span class="empty-icon"><i data-lucide="workflow"></i></span>
+                <h3>سفارش را انتخاب کنید</h3>
+                <p class="text-sm">شماره سفارش را وارد کنید یا از صفحهٔ «سفارش‌های فروش» روی دکمهٔ تکنولوژی ساخت همان ردیف بزنید.</p>
+            </div>
+        </div>
+    }
+</UserRoleWrapper>

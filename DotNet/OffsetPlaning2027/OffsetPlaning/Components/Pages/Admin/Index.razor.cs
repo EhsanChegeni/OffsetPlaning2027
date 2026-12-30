@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components;
 using OffsetPlaning.Application.Services.Admin.Commands;
 using OffsetPlaning.Application.Services.Admin.Queries;
 using OffsetPlaning.Dto;
+using OffsetPlaning.Services.Notifications;
 
 namespace OffsetPlaning.Components.Pages.Admin
 {
@@ -12,6 +13,7 @@ namespace OffsetPlaning.Components.Pages.Admin
     {
         protected override string PageUrl => "/Admin/List";
         [Inject] public IMediator Mediator { get; set; } = default!;
+        [Inject] public IToastService Toast { get; set; } = default!;
         [Inject] public NavigationManager Nav { get; set; } = default!;
 
         public IReadOnlyList<Dto.Admin.ListDto>? Admins { get; set; }
@@ -21,8 +23,6 @@ namespace OffsetPlaning.Components.Pages.Admin
         public IReadOnlyList<Dto.Role.ListDto>? Roles { get; set; }
 
         public Shared.Modal.DialogModal NewModal { get; set; } = default!;
-        public Dto.MessageDto? Message { get; set; }
-
         public int CurrentPage => SearchParameter.PageSize <= 0 ? 0 : SearchParameter.CurrentRow / SearchParameter.PageSize;
 
         protected override async Task OnInitializedAsync()
@@ -59,14 +59,13 @@ namespace OffsetPlaning.Components.Pages.Admin
 
         public async Task New()
         {
-            Message = null;
             var result = await Mediator.Send(new AddCommand(NewAdmin));
             if (!result.Status)
             {
-                Message = new MessageDto(result.Message);
+                Toast.Error(result.Message);
                 return;
             }
-            Message = new MessageDto(MessageStatus.success, result.Message);
+            Toast.Success(result.Message);
             Nav.NavigateTo($"/Admin/{result.ModelId}");
         }
 

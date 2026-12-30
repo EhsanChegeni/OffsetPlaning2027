@@ -1706,6 +1706,10 @@ select.field-control[multiple] option {
 .tab-panel { display: none; }
 
 .tab-panel.is-active { display: block; animation: swipeupsmall 0.3s var(--ease); }
+
+.settings-stack { display: flex; flex-direction: column; gap: 1rem; }
+
+.technology-toolbar, .technology-add-row { display: flex; align-items: flex-end; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
 /*#endregion */
 
 /*#region Accordion */
@@ -2856,27 +2860,34 @@ html.dark-theme .orders-table tbody tr[class*="order-row-"]:hover { filter: brig
   gap: 2px;
 }
 
-.row-action-menu button {
+.row-action-menu button,
+.row-action-menu a {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
   width: 100%;
-  padding: 0.5rem 0.65rem;
+  padding: 0.6rem 0.75rem;
   border: 0;
-  border-radius: 8px;
+  border-radius: 9px;
   background: transparent;
   color: var(--text-1);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
   text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background-color var(--speed) var(--ease), color var(--speed) var(--ease);
 }
 
-.row-action-menu button:hover:not(:disabled) { background: var(--bg-soft); }
+.row-action-menu button:hover:not(:disabled),
+.row-action-menu a:hover { background: var(--bg-soft); color: var(--primary); }
 .row-action-menu button:disabled { color: var(--text-3); cursor: not-allowed; opacity: 0.75; }
 .row-action-menu button.is-danger:not(:disabled) { color: var(--danger); }
 .row-action-menu button.is-danger:not(:disabled):hover { background: var(--danger-soft); }
-.row-action-menu .lucide { width: 16px; height: 16px; }
+.row-action-menu .lucide { width: 17px; height: 17px; flex: 0 0 auto; color: var(--text-2); }
+.row-action-menu a:hover .lucide { color: var(--primary); }
 
 .row-menu-backdrop {
   position: fixed;
@@ -3339,3 +3350,116 @@ html.dark-theme .orders-table tbody tr[class*="order-row-"]:hover { filter: brig
   .kpi-item + .kpi-item { border-top: 1px solid var(--border); }
 }
 /*#endregion */
+/*#region Receive order modal */
+.row-action-label {
+  gap: 0.3rem;
+  padding: 0 0.6rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.row-action-receive {
+  border-color: var(--success);
+  color: var(--success);
+}
+.row-action-receive:hover {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+.receive-subtitle {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin: 1rem 0 0.55rem;
+  color: var(--text-1);
+}
+.receive-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.receive-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.receive-summary-item .jt-label {
+  font-size: 0.74rem;
+  color: var(--text-3);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: block;
+}
+.receive-summary-item .jt-value {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-1);
+  white-space: normal;
+}
+.receive-table-wrap {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: auto;
+  max-height: 300px;
+}
+.receive-table {
+  width: 100%;
+  font-size: 0.82rem;
+  margin: 0;
+}
+.receive-table th,
+.receive-table td {
+  padding: 0.5rem 0.6rem;
+  white-space: nowrap;
+}
+.receive-table th:nth-child(3),
+.receive-table td:nth-child(3) {
+  white-space: normal;
+  min-width: 180px;
+}
+.receive-product-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+.receive-product-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--success);
+}
+.receive-notes {
+  margin-top: 0.85rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--info-soft);
+  color: var(--info);
+  border-radius: 12px;
+  font-size: 0.8rem;
+  line-height: 1.8;
+}
+.receive-notes p {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+.receive-notes .lucide {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  margin-top: 3px;
+}
+/*#endregion */
+
+/* فیلتر وضعیت سفارش در نوار جستجو */
+.orders-status-select {
+  min-width: 150px;
+  padding-inline: 0.6rem;
+  cursor: pointer;
+}

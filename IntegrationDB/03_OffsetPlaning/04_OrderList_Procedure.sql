@@ -24,7 +24,8 @@ CREATE OR ALTER PROC [dbo].[Sp_OrderList]
     @SortDirection NVARCHAR(4) = 'asc',
     @FilterDocNumber NVARCHAR(50) = NULL,
     @FilterItemNo NVARCHAR(50) = NULL,
-    @FilterItemnoFdesc NVARCHAR(200) = NULL
+    @FilterItemnoFdesc NVARCHAR(200) = NULL,
+    @FilterStatus NVARCHAR(20) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -33,6 +34,7 @@ BEGIN
     IF @PageSize <= 0 SET @PageSize = 20;
     IF @SortDirection IS NULL OR @SortDirection <> 'desc' SET @SortDirection = 'asc';
     SET @FilterDocNumber = NULLIF(LTRIM(RTRIM(@FilterDocNumber)), '');
+    SET @FilterStatus = NULLIF(LOWER(LTRIM(RTRIM(@FilterStatus))), '');
     SET @FilterItemNo = NULLIF(LTRIM(RTRIM(@FilterItemNo)), '');
     SET @FilterItemnoFdesc = NULLIF(LTRIM(RTRIM(@FilterItemnoFdesc)), '');
 
@@ -133,6 +135,12 @@ BEGIN
                OR ItemNo LIKE N'%' + REPLACE(REPLACE(REPLACE(@FilterItemNo, N'[', N'[[]'), N'%', N'[%]'), N'_', N'[_]') + N'%')
           AND (@FilterItemnoFdesc IS NULL
                OR ItemnoFdesc LIKE N'%' + REPLACE(REPLACE(REPLACE(@FilterItemnoFdesc, N'[', N'[[]'), N'%', N'[%]'), N'_', N'[_]') + N'%')
+          AND (@FilterStatus IS NULL
+               OR (@FilterStatus = 'closed' AND CloseValue <= 1)
+               OR (@FilterStatus = 'scheduled' AND CloseValue > 1 AND SCHed = 1)
+               OR (@FilterStatus = 'mto' AND CloseValue > 1 AND SCHed = 0 AND MTOed = 1)
+               OR (@FilterStatus = 'approved' AND CloseValue > 1 AND SCHed = 0 AND MTOed = 0 AND Approved = 1)
+               OR (@FilterStatus = 'new' AND CloseValue > 1 AND SCHed = 0 AND MTOed = 0 AND Approved = 0))
     )
     SELECT *, COUNT(*) OVER() AS TotalItem
     FROM Filtered

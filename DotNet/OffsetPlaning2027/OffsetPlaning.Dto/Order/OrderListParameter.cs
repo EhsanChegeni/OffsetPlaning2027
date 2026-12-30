@@ -23,5 +23,8 @@ namespace OffsetPlaning.Dto.Order
 
         /// <summary>فیلتر «شامل باشد» روی شرح سفارش.</summary>
         public string? FilterItemnoFdesc { get; set; }
+
+        /// <summary>فیلتر وضعیت: closed، scheduled، mto، approved، new. خالی یعنی همه.</summary>
+        public string? FilterStatus { get; set; }
     }
 }

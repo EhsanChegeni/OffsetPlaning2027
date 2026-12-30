@@ -1,0 +1,101 @@
+@using OffsetPlaning.Services.Notifications
+@implements IDisposable
+@inject IToastService Toasts
+@inject IJSRuntime JS
+
+<div class="toast-stack" aria-live="polite">
+    @foreach (var item in _items)
+    {
+        <div class="toast-item is-@item.Type show" @key="item.Id">
+            <span class="toast-icon"><i data-lucide="@IconFor(item.Type)"></i></span>
+            <div class="min-w-0">
+                <p class="toast-title">@item.Title</p>
+                <p class="toast-text">@item.Text</p>
+            </div>
+            <button type="button" class="toast-close" aria-label="بستن" @onclick="() => Remove(item.Id)">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    private sealed record DisplayToast(int Id, string Type, string Title, string Text);
+
+    private readonly List<DisplayToast> _items = new();
+    private int _nextId;
+    private bool _disposed;
+
+    protected override void OnInitialized()
+    {
+        Toasts.OnChanged += HandleChanged;
+        Drain();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("offsetApp.refreshIcons");
+        }
+        catch { }
+    }
+
+    private void HandleChanged()
+    {
+        if (_disposed) return;
+        _ = InvokeAsync(() =>
+        {
+            Drain();
+            StateHasChanged();
+        });
+    }
+
+    private void Drain()
+    {
+        var pending = Toasts.Read();
+        if (pending.Count == 0) return;
+        foreach (var toast in pending)
+        {
+            var item = new DisplayToast(++_nextId, toast.Type, toast.Title, toast.Text);
+            _items.Add(item);
+            _ = AutoDismissAsync(item.Id);
+        }
+    }
+
+    private async Task AutoDismissAsync(int id)
+    {
+        await Task.Delay(4200);
+        if (_disposed) return;
+        await InvokeAsync(() =>
+        {
+            RemoveCore(id);
+            StateHasChanged();
+        });
+    }
+
+    private void Remove(int id)
+    {
+        RemoveCore(id);
+        StateHasChanged();
+    }
+
+    private void RemoveCore(int id)
+    {
+        _items.RemoveAll(i => i.Id == id);
+    }
+
+    private static string IconFor(string? type) => type switch
+    {
+        "success" => "check-circle-2",
+        "danger" => "circle-x",
+        "warning" => "triangle-alert",
+        _ => "info"
+    };
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Toasts.OnChanged -= HandleChanged;
+    }
+}

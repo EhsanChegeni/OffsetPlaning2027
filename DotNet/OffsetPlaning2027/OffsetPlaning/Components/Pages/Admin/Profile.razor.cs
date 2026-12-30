@@ -15,7 +15,6 @@ namespace OffsetPlaning.Components.Pages.Admin
         [Inject] public AuthenticationStateProvider AuthenticationStateProvider { get; set; } = default!;
         [Inject] public IMediator Mediator { get; set; } = default!;
         public int? AdminId { get; set; }
-        public Dto.MessageDto? Message { get; set; }
         public Dto.Admin.GetAdminDto? Admin { get; set; }
         public string DisplayName { get; set; } = "-";
 

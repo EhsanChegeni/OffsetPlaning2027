@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using OffsetPlaning.Domain.Interfaces;
 using OffsetPlaning.Infrastructure.Persistence.Dapper;
 using OffsetPlaning.Infrastructure.Repositories;
+using OffsetPlaning.Infrastructure.Services;
 
 namespace OffsetPlaning.Infrastructure
 {
@@ -15,6 +16,9 @@ namespace OffsetPlaning.Infrastructure
             services.AddScoped<IRoleRepository, RoleRepository>();
             services.AddScoped<IRoleActionRepository, RoleActionRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
+            services.AddScoped<ITechnologySettingRepository, TechnologySettingRepository>();
+            services.AddScoped<ITechnologyRepository, TechnologyRepository>();
+            services.AddScoped<IToleranceService, ToleranceService>();
 
             services.AddMediatR(cfg =>
                 cfg.RegisterServicesFromAssemblyContaining<Application.Services.RoleAction.Queries.GetAllowRoleActionQueryHandler>());

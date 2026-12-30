@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
+using OffsetPlaning;
 using OffsetPlaning.Components;
 using OffsetPlaning.Domain.Interfaces;
 using OffsetPlaning.Infrastructure;
@@ -31,6 +32,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddRazorPages();
 
 builder.Services.AddOffsetPlaningServices(builder.Configuration);
+builder.Services.AddScoped<OffsetPlaning.Services.Notifications.IToastService, OffsetPlaning.Services.Notifications.ToastService>();
 builder.Services.AddHttpContextAccessor();
 
 // تنظیمات OIDC (بخش «Oidc» در appsettings)
@@ -208,6 +210,7 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 app.MapRazorPages();
+app.MapExportEndpoints();
 
 app.Run();
 

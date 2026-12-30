@@ -7,39 +7,23 @@ using Microsoft.JSInterop;
 using OffsetPlaning.Application.Services.Order.Commands;
 using OffsetPlaning.Application.Services.Order.Queries;
 using OffsetPlaning.Components.Shared;
-using OffsetPlaning.Components.Shared.Modal;
+using OffsetPlaning.Services.Notifications;
 using OffsetPlaning.Dto;
 using OffsetPlaning.Dto.Order;
 using OffsetPlaning.Infrastructure.Helpers;
 
-namespace OffsetPlaning.Components.Pages
+namespace OffsetPlaning.Components.Pages.Orders
 {
     [Authorize]
     public partial class Orders
     {
-        protected override string PageUrl => "/Orders";
-
         [Inject] public IJSRuntime JS { get; set; } = default!;
+        [Inject] public IToastService Toast { get; set; } = default!;
 
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-            try
-            {
-                // منوی ردیف و مودال دریافت به‌صورت پویا رندر می‌شوند؛ آیکون‌های Lucide باید دوباره ساخته شوند.
-                await JS.InvokeVoidAsync("offsetApp.refreshIcons");
-            }
-            catch (JSDisconnectedException)
-            {
-            }
-            catch (TaskCanceledException)
-            {
-            }
-        }
+        protected override string PageUrl => "/Orders";
 
         public OrderListParameter SearchParameter { get; set; } = new();
         public IReadOnlyList<OrderListDto>? OrderItems { get; set; }
-        public MessageDto? Message { get; set; }
         public string StartDateStr { get; set; } = string.Empty;
         public string EndDateStr { get; set; } = string.Empty;
         public string ActiveRange { get; set; } = "week";
@@ -71,10 +55,61 @@ namespace OffsetPlaning.Components.Pages
         public string? FilterDocNumber { get; set; }
         public string? FilterItemNo { get; set; }
         public string? FilterItemnoFdesc { get; set; }
+        public string? FilterStatus { get; set; }
 
         private string _appliedFilterKey = "||";
 
         public int CurrentPage => SearchParameter.PageSize <= 0 ? 0 : SearchParameter.CurrentRow / SearchParameter.PageSize;
+
+        public bool CanExport => !Loading && OrderItems != null && OrderItems.Any();
+
+        /// <summary>آدرس خروجی اکسل بر اساس فیلترها، مرتب‌سازی و بازهٔ تاریخ اعمال‌شده (SearchParameter).</summary>
+        public string ExportUrl
+        {
+            get
+            {
+                var query = new List<string>
+                {
+                    "year=" + SearchParameter.SaleYear,
+                    "start=" + Uri.EscapeDataString(SearchParameter.StartDate ?? string.Empty),
+                    "end=" + Uri.EscapeDataString(SearchParameter.EndDate ?? string.Empty)
+                };
+                if (!string.IsNullOrWhiteSpace(SearchParameter.SortColumn))
+                {
+                    query.Add("sortColumn=" + Uri.EscapeDataString(SearchParameter.SortColumn));
+                    query.Add("sortDir=" + Uri.EscapeDataString(SearchParameter.SortDirection));
+                }
+                if (!string.IsNullOrWhiteSpace(SearchParameter.FilterDocNumber))
+                    query.Add("doc=" + Uri.EscapeDataString(SearchParameter.FilterDocNumber));
+                if (!string.IsNullOrWhiteSpace(SearchParameter.FilterItemNo))
+                    query.Add("item=" + Uri.EscapeDataString(SearchParameter.FilterItemNo));
+                if (!string.IsNullOrWhiteSpace(SearchParameter.FilterItemnoFdesc))
+                    query.Add("desc=" + Uri.EscapeDataString(SearchParameter.FilterItemnoFdesc));
+                if (!string.IsNullOrWhiteSpace(SearchParameter.FilterStatus))
+                    query.Add("status=" + Uri.EscapeDataString(SearchParameter.FilterStatus));
+                return "/Export/Orders?" + string.Join("&", query);
+            }
+        }
+
+        // دریافت سفارش
+        public OrderReceiveInfoDto? ReceiveInfo { get; set; }
+        public bool ReceiveModalOpen { get; set; }
+        public bool ReceiveLoading { get; set; }
+        public bool ReceiveSaving { get; set; }
+        public string? ReceiveError { get; set; }
+        public OrderReceiveResultDto? ReceiveResult { get; set; }
+        public bool ReceiveCompleted => ReceiveResult != null && ReceiveResult.Status == 1;
+        public bool HasSelectedProductRows => ReceiveInfo?.Items.Any(i => i.IsProduct) == true;
+
+        // منوی سایر عملیات ردیف
+        public OrderListDto? ActionMenuItem { get; set; }
+        public double ActionMenuLeft { get; set; }
+        public double ActionMenuTop { get; set; }
+
+        // حذف دریافت
+        public OrderListDto? DeleteTarget { get; set; }
+        public bool DeleteSaving { get; set; }
+        public string? DeleteError { get; set; }
 
         protected override async Task OnInitializedAsync()
         {
@@ -88,7 +123,7 @@ namespace OffsetPlaning.Components.Pages
             }
             catch (Exception ex)
             {
-                Message = new MessageDto("خطا در خواندن سال مالی: " + ex.Message);
+                Toast.Error("خطا در خواندن سال مالی: " + ex.Message);
                 return;
             }
             TodayDate = PersianDateTime.GetDate();
@@ -177,6 +212,13 @@ namespace OffsetPlaning.Components.Pages
             await Load();
         }
 
+        public async Task OnStatusChanged(ChangeEventArgs e)
+        {
+            FilterStatus = e.Value?.ToString();
+            SearchParameter.CurrentRow = 0;
+            await Load();
+        }
+
         private static string? NormalizeFilter(string? value, bool digits)
         {
             var text = (digits ? PersianDateTime.ToEnglishDigits(value) : value)?.Trim();
@@ -206,190 +248,204 @@ namespace OffsetPlaning.Components.Pages
             };
         }
 
-        // منوی عملیات ردیف
-        public OrderListDto? MenuItem { get; set; }
-        public int MenuX { get; set; }
-        public int MenuY { get; set; }
+        // ---------- منوی سایر عملیات ردیف ----------
+        private bool _refreshMenuIconsAfterRender;
 
-        private static string RowKey(OrderListDto item) => item.DocNumber + "|" + item.ItemNo;
-
-        public void ToggleRowMenu(OrderListDto item, MouseEventArgs e)
+        public void ToggleActionMenu(OrderListDto item, MouseEventArgs e)
         {
-            if (MenuItem != null && RowKey(MenuItem) == RowKey(item))
+            if (ActionMenuItem == item)
             {
-                MenuItem = null;
+                CloseActionMenu();
                 return;
             }
-            MenuItem = item;
-            MenuX = (int)Math.Round(e.ClientX);
-            MenuY = (int)Math.Round(e.ClientY);
+            ActionMenuItem = item;
+            ActionMenuLeft = e.ClientX - 10;
+            ActionMenuTop = e.ClientY + 8;
+            _refreshMenuIconsAfterRender = true;
         }
 
-        public void CloseRowMenu() => MenuItem = null;
-
-        // دریافت سفارش
-        public DialogModal ReceiveModal { get; set; } = default!;
-        public DeleteModal RemoveModal { get; set; } = default!;
-
-        public OrderListDto? ReceiveOrderRef { get; set; }
-        public OrderReceiveInfoDto? ReceiveInfo { get; set; }
-        public OrderReceiveResultDto? ReceiveResult { get; set; }
-        public MessageDto? ReceiveMessage { get; set; }
-        public bool ReceiveLoading { get; set; }
-        public bool ReceiveBusy { get; set; }
-
-        public static string GetToleranceTitle(OrderReceiveItemDto row)
+        protected override async Task OnAfterRenderAsync(bool firstRender)
         {
-            var toleranceAmount = row.ToleranceQty - (row.Quantity + row.AdaptQty);
-            return $"درصد تلورانس: {row.AllowTolerance:0.#}% | مقدار تلورانس: {toleranceAmount:0.##} | تیراژ با تلورانس: {row.ToleranceQty:0.##}";
+            if (_refreshMenuIconsAfterRender)
+            {
+                _refreshMenuIconsAfterRender = false;
+                await RefreshIconsAsync();
+            }
         }
 
-        public async Task OpenReceiveModal(OrderListDto item)
+        public void CloseActionMenu()
         {
-            MenuItem = null;
+            ActionMenuItem = null;
+        }
+
+        // ---------- دریافت سفارش ----------
+        public async Task OpenReceive(OrderListDto item)
+        {
             if (item.Approved) return;
-
-            ReceiveOrderRef = item;
+            CloseActionMenu();
+            ReceiveModalOpen = true;
             ReceiveInfo = null;
             ReceiveResult = null;
-            ReceiveMessage = null;
+            ReceiveError = null;
+            ReceiveSaving = false;
             ReceiveLoading = true;
-            ReceiveModal.ShowModal(true);
+            await RefreshIconsAsync();
 
             try
             {
-                ReceiveInfo = await Mediator.Send(
-                    new GetOrderReceiveInfoQuery(item.SaleYear, item.Section, item.DocNumber));
+                ReceiveInfo = await Mediator.Send(new GetOrderReceiveInfoQuery(item.SaleYear, item.Section, item.DocNumber));
                 if (ReceiveInfo == null || !ReceiveInfo.Items.Any())
                 {
-                    ReceiveInfo = null;
-                    ReceiveMessage = new MessageDto("ردیفی برای این سفارش پیدا نشد.");
+                    ReceiveError = "اطلاعات این سفارش پیدا نشد.";
                 }
             }
             catch (Exception ex)
             {
-                ReceiveMessage = new MessageDto("خطا در خواندن اطلاعات دریافت سفارش: " + ex.Message);
+                ReceiveError = "خطا در دریافت اطلاعات سفارش: " + ex.Message;
             }
             finally
             {
                 ReceiveLoading = false;
-                StateHasChanged();
+                await RefreshIconsAsync();
             }
         }
 
         public async Task ConfirmReceive()
         {
-            if (ReceiveBusy) return;
-            ReceiveMessage = null;
-            if (ReceiveOrderRef == null || ReceiveInfo == null) return;
+            if (ReceiveInfo == null || ReceiveSaving) return;
 
-            // تاریخ دریافت در مودال نمایش داده نمی‌شود و مثل WinForms پیش‌فرض امروز است.
-            var receiveDate = PersianDateTime.GetDate();
+            if (!ReceiveInfo.Items.Any(i => i.IsProduct))
+            {
+                ReceiveError = "حداقل یک ردیف محصول را انتخاب کنید.";
+                return;
+            }
 
-            var selectedRows = ReceiveInfo.Items
-                .Where(x => x.Selected)
-                .Select(x => x.OrderRow)
-                .ToList();
-            var productRows = selectedRows.Count > 0 ? string.Join(",", selectedRows) : "0";
-
-            ReceiveBusy = true;
+            ReceiveSaving = true;
+            ReceiveError = null;
             try
             {
+                var productRows = string.Join(",", ReceiveInfo.Items.Where(i => i.IsProduct).Select(i => i.OrderRow));
                 var result = await Mediator.Send(new ReceiveOrderCommand(
-                    ReceiveOrderRef.SaleYear,
-                    ReceiveOrderRef.Section,
-                    ReceiveOrderRef.DocNumber,
-                    receiveDate,
-                    productRows));
+                    ReceiveInfo.SaleYear, ReceiveInfo.Section, ReceiveInfo.DocNumber,
+                    PersianDateTime.GetDate(), productRows));
 
-                if (result.Success)
+                if (result.Status == 1)
                 {
                     ReceiveResult = result;
-                    ReceiveMessage = new MessageDto(MessageStatus.success, result.Message ?? "دریافت سفارش با موفقیت انجام شد.");
+                    TodayDate = PersianDateTime.GetDate();
+                    try
+                    {
+                        TodaySheet = await Mediator.Send(new GetDailySheetQuery(SearchParameter.SaleYear, SearchParameter.Section, TodayDate));
+                    }
+                    catch { }
                     await Load();
-                    Message = new MessageDto(MessageStatus.success, result.Message ?? "دریافت سفارش با موفقیت انجام شد.");
                 }
                 else
                 {
-                    ReceiveMessage = new MessageDto(result.Message ?? "خطا در دریافت سفارش.");
+                    ReceiveError = result.Message ?? "خطا در دریافت سفارش";
                 }
             }
             catch (Exception ex)
             {
-                ReceiveMessage = new MessageDto("خطا در دریافت سفارش: " + ex.Message);
+                ReceiveError = "خطا در دریافت سفارش: " + ex.Message;
             }
             finally
             {
-                ReceiveBusy = false;
-                StateHasChanged();
+                ReceiveSaving = false;
+                await RefreshIconsAsync();
             }
-        }
-
-        public void ResetReceiveState()
-        {
-            ReceiveOrderRef = null;
-            ReceiveInfo = null;
-            ReceiveResult = null;
-            ReceiveMessage = null;
-            ReceiveLoading = false;
-            ReceiveBusy = false;
         }
 
         public void CloseReceiveModal()
         {
-            ResetReceiveState();
-            ReceiveModal.ShowModal(false);
+            if (ReceiveSaving) return;
+            var completed = ReceiveResult?.Status == 1;
+            var msg = ReceiveResult?.Message;
+            ReceiveModalOpen = false;
+            ReceiveInfo = null;
+            ReceiveResult = null;
+            ReceiveError = null;
+            ReceiveLoading = false;
+            if (completed)
+            {
+                Toast.Success(msg ?? "دریافت سفارش با موفقیت انجام شد.");
+            }
         }
 
-        // حذف دریافت سفارش
-        public OrderListDto? RemoveOrderRef { get; set; }
-
-        public void AskRemoveReceive(OrderListDto item)
+        // ---------- حذف دریافت ----------
+        public void OpenDeleteReceive(OrderListDto item)
         {
-            MenuItem = null;
-            if (!item.Approved || item.SCHed) return;
-            RemoveOrderRef = item;
-            RemoveModal.Show();
+            if (!item.Approved) return;
+            CloseActionMenu();
+            DeleteTarget = item;
+            DeleteError = null;
+            DeleteSaving = false;
         }
 
-        public async Task OnConfirmRemove(bool confirm)
+        public void CloseDeleteModal()
         {
-            var order = RemoveOrderRef;
-            RemoveOrderRef = null;
-            if (!confirm || order == null) return;
+            if (DeleteSaving) return;
+            DeleteTarget = null;
+            DeleteError = null;
+        }
 
-            Message = null;
+        public async Task ConfirmDeleteReceive()
+        {
+            if (DeleteTarget == null || DeleteSaving) return;
+
+            DeleteSaving = true;
+            DeleteError = null;
             try
             {
-                var result = await Mediator.Send(
-                    new RemoveOrderReceiveCommand(order.SaleYear, order.Section, order.DocNumber));
-                await Load();
-                Message = result;
+                var target = DeleteTarget;
+                var result = await Mediator.Send(new RemoveOrderReceiveCommand(target.SaleYear, target.Section, target.DocNumber));
+                if (result.Status == 1)
+                {
+                    DeleteTarget = null;
+                    await Load();
+                    Toast.Success(result.Message ?? "دریافت سفارش حذف گردید.");
+                }
+                else
+                {
+                    DeleteError = result.Message ?? "خطا در حذف دریافت سفارش";
+                }
             }
             catch (Exception ex)
             {
-                Message = new MessageDto("خطا در حذف دریافت سفارش: " + ex.Message);
+                DeleteError = "خطا در حذف دریافت سفارش: " + ex.Message;
             }
+            finally
+            {
+                DeleteSaving = false;
+                await RefreshIconsAsync();
+            }
+        }
+
+        private async Task RefreshIconsAsync()
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("offsetApp.refreshIcons");
+            }
+            catch { }
         }
 
         private async Task Load()
         {
-            MenuItem = null;
-            Message = null;
             var startDate = PersianDateTime.NormalizeDate(StartDateStr);
             var endDate = PersianDateTime.NormalizeDate(EndDateStr);
             if (string.IsNullOrEmpty(startDate) || string.IsNullOrEmpty(endDate))
             {
                 OrderItems = null;
                 TotalItems = 0;
-                Message = new MessageDto("تاریخ شروع و پایان را انتخاب کنید");
+                Toast.Warning("تاریخ شروع و پایان را انتخاب کنید");
                 return;
             }
             if (string.CompareOrdinal(startDate, endDate) > 0)
             {
                 OrderItems = null;
                 TotalItems = 0;
-                Message = new MessageDto("تاریخ شروع نباید بعد از تاریخ پایان باشد");
+                Toast.Warning("تاریخ شروع نباید بعد از تاریخ پایان باشد");
                 return;
             }
 
@@ -400,6 +456,8 @@ namespace OffsetPlaning.Components.Pages
             SearchParameter.FilterDocNumber = NormalizeFilter(FilterDocNumber, true);
             SearchParameter.FilterItemNo = NormalizeFilter(FilterItemNo, true);
             SearchParameter.FilterItemnoFdesc = NormalizeFilter(FilterItemnoFdesc, false);
+            SearchParameter.FilterStatus = string.IsNullOrWhiteSpace(FilterStatus) ? null : FilterStatus;
+            CloseActionMenu();
             Loading = true;
             try
             {
@@ -410,7 +468,7 @@ namespace OffsetPlaning.Components.Pages
             {
                 OrderItems = null;
                 TotalItems = 0;
-                Message = new MessageDto("خطا در دریافت لیست سفارش‌ها: " + ex.Message);
+                Toast.Error("خطا در دریافت لیست سفارش‌ها: " + ex.Message);
             }
             finally
             {

@@ -5,6 +5,7 @@ using OffsetPlaning.Application.Services.Role.Commands;
 using OffsetPlaning.Application.Services.Role.Queries;
 using OffsetPlaning.Application.Services.RoleAction.Queries;
 using OffsetPlaning.Dto;
+using OffsetPlaning.Services.Notifications;
 
 namespace OffsetPlaning.Components.Pages.Admin
 {
@@ -13,6 +14,7 @@ namespace OffsetPlaning.Components.Pages.Admin
     {
         protected override string PageUrl => "/Role/List";
         [Inject] public IMediator Mediator { get; set; } = default!;
+        [Inject] public IToastService Toast { get; set; } = default!;
         public IReadOnlyList<Dto.Role.ListAdminDto>? Roles { get; set; }
         public Dto.Role.AddDto NewRole { get; set; } = new();
         public Dto.Role.GetDto RoleSelected { get; set; } = new();
@@ -22,9 +24,7 @@ namespace OffsetPlaning.Components.Pages.Admin
         public Shared.Modal.DialogModal RoleActionsModal { get; set; } = default!;
         public Shared.Modal.DeleteModal DeleteModal { get; set; } = default!;
         public List<Dto.RoleAction.SpRoleActionsDto>? RoleActions { get; set; }
-        public List<Dto.RoleAction.SpRoleActionsDto>? SelectedRoleActions { get; set; }
-        public Dto.MessageDto? Message { get; set; }
-        public string CurrentTabModal { get; set; } = "Actions";
+        public List<Dto.RoleAction.SpRoleActionsDto>? SelectedRoleActions { get; set; }        public string CurrentTabModal { get; set; } = "Actions";
 
         protected override async Task OnInitializedAsync()
         {
@@ -39,26 +39,24 @@ namespace OffsetPlaning.Components.Pages.Admin
 
         public async Task New()
         {
-            Message = null;
             var result = await Mediator.Send(new AddCommand(NewRole));
             if (!result.Status)
             {
-                Message = new MessageDto(result.Message);
+                Notify(result);
                 return;
             }
             NewModal.ShowModal(false);
-            Message = new MessageDto(MessageStatus.success, result.Message);
+            Notify(result);
             await List();
         }
 
         public async Task Get(string? roleId)
         {
             if (String.IsNullOrEmpty(roleId)) return;
-            Message = null;
             RoleSelected = await Mediator.Send(new GetQuery(roleId));
             if (RoleSelected == null || String.IsNullOrEmpty(RoleSelected.RoleId))
             {
-                Message = new MessageDto("نقش پیدا نشد");
+                Toast.Error("نقش پیدا نشد");
                 RoleSelected = new();
                 return;
             }
@@ -67,15 +65,14 @@ namespace OffsetPlaning.Components.Pages.Admin
 
         public async Task Update()
         {
-            Message = null;
             var result = await Mediator.Send(new UpdateCommand(RoleSelected));
             if (result.Status == MessageStatus.danger)
             {
-                Message = result;
+                Notify(result);
                 return;
             }
             EditModal.ShowModal(false);
-            Message = result;
+            Notify(result);
             RoleSelected = new();
             await List();
         }
@@ -97,9 +94,8 @@ namespace OffsetPlaning.Components.Pages.Admin
                 return;
             }
             if (String.IsNullOrEmpty(DeleteId)) return;
-            Message = null;
             var result = await Mediator.Send(new DeleteCommand(DeleteId));
-            Message = result;
+            Notify(result);
             await List();
         }
 
@@ -132,12 +128,24 @@ namespace OffsetPlaning.Components.Pages.Admin
 
         public async Task UpdateRoleActions()
         {
-            Message = null;
             if (String.IsNullOrEmpty(SelectedRoleId)) return;
             var result = await Mediator.Send(
                 new Application.Services.RoleAction.Commands.UpdateCommand(SelectedRoleId, SelectedRoleActions));
-            Message = result;
+            Notify(result);
             RoleActionsModal.ShowModal(false);
+        }
+
+        private void Notify(ResultDto result)
+        {
+            if (result.Status) Toast.Success(result.Message);
+            else Toast.Error(result.Message);
+        }
+
+        private void Notify(MessageDto result)
+        {
+            if (result.Status == MessageStatus.success) Toast.Success(result.Message);
+            else if (result.Status == MessageStatus.warning) Toast.Warning(result.Message);
+            else Toast.Error(result.Message);
         }
     }
 }

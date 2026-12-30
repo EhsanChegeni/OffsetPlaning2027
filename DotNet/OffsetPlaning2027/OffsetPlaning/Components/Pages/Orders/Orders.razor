@@ -1,0 +1,450 @@
+@page "/Orders"
+@inherits PageAuthorizedComponentBase
+@using Blazor.PersianDatePicker
+@using System.Globalization
+<PageTitle>سفارش‌های فروش | برنامه‌ریزی و تولید افست</PageTitle>
+<UserRoleWrapper>
+    <div class="page-head">
+        <div>
+            <h1>سفارش‌های فروش</h1>
+            <nav aria-label="مسیر صفحه">
+                <ol class="breadcrumb-list">
+                    <li class="breadcrumb-item"><a href="/">برنامه‌ریزی افست</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">سفارش‌های فروش</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="page-head-actions">
+            @if (CanExport)
+            {
+                <a href="@ExportUrl" class="btn btn-outline btn-sm" title="خروجی اکسل از لیست فیلترشده">
+                    <i data-lucide="file-spreadsheet"></i> خروجی اکسل
+                </a>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline btn-sm" title="خروجی اکسل از لیست فیلترشده" disabled>
+                    <i data-lucide="file-spreadsheet"></i> خروجی اکسل
+                </button>
+            }
+        </div>
+    </div>
+
+    <KpiStrip Items="KpiItems" />
+
+    <div class="card orders-filter-card">
+        <div class="orders-filter">
+            <div class="orders-filter-group">
+                <label class="orders-filter-field">
+                    <span>از تاریخ</span>
+                    <InputPersianDatePicker @bind-Value="StartDateStr"
+                                          CssClass="field-control"
+                                          MinDateSetOnToday="false"
+                                          InitialValueSetOnToday="false" />
+                </label>
+                <label class="orders-filter-field">
+                    <span>تا تاریخ</span>
+                    <InputPersianDatePicker @bind-Value="EndDateStr"
+                                          CssClass="field-control"
+                                          MinDateSetOnToday="false"
+                                          InitialValueSetOnToday="false" />
+                </label>
+                <label class="orders-filter-field">
+                    <span>وضعیت</span>
+                    <select class="field-control orders-status-select" value="@FilterStatus" @onchange="OnStatusChanged" disabled="@Loading">
+                        <option value="">همه وضعیت‌ها</option>
+                        <option value="new">در انتظار تأیید</option>
+                        <option value="approved">تأیید‌شده (دریافت‌شده)</option>
+                        <option value="mto">تکنولوژی ساخت</option>
+                        <option value="scheduled">برنامه‌ریزی‌شده</option>
+                        <option value="closed">بسته‌شده</option>
+                    </select>
+                </label>
+                <button type="button" class="btn btn-primary btn-sm orders-filter-submit" @onclick="Search" disabled="@Loading">
+                    <i data-lucide="search"></i> نمایش
+                </button>
+            </div>
+            <div class="orders-filter-presets" role="group" aria-label="بازه‌های سریع">
+                <button type="button" class="btn @(ActiveRange == "week" ? "btn-primary" : "btn-outline") btn-sm" @onclick='() => ApplyRange("week", 7)'>
+                    یک هفته
+                </button>
+                <button type="button" class="btn @(ActiveRange == "month" ? "btn-primary" : "btn-outline") btn-sm" @onclick='() => ApplyRange("month", 31)'>
+                    یک ماه
+                </button>
+                <button type="button" class="btn @(ActiveRange == "3month" ? "btn-primary" : "btn-outline") btn-sm" @onclick='() => ApplyRange("3month", 90)'>
+                    سه ماه
+                </button>
+                <button type="button" class="btn @(ActiveRange == "6month" ? "btn-primary" : "btn-outline") btn-sm" @onclick='() => ApplyRange("6month", 180)'>
+                    شش ماه
+                </button>
+                <button type="button" class="btn @(ActiveRange == "year" ? "btn-primary" : "btn-outline") btn-sm" @onclick='() => ApplyRange("year", 360)'>
+                    سال جاری
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    @if (Loading)
+    {
+        <div class="page-loading">
+            <span>در حال دریافت لیست سفارش‌ها...</span>
+        </div>
+    }
+    else if (OrderItems != null && OrderItems.Any())
+    {
+        <div class="card">
+            <div class="card-head">
+                <h3>لیست سفارش‌ها <span class="badge">@TotalItems سفارش</span></h3>
+                <div class="order-status-legend" aria-label="راهنمای وضعیت سفارش">
+                    <span class="legend-item"><span class="order-status-dot is-closed"></span>بسته‌شده</span>
+                    <span class="legend-item"><span class="order-status-dot is-scheduled"></span>برنامه‌ریزی‌شده</span>
+                    <span class="legend-item"><span class="order-status-dot is-mto"></span>تکنولوژی ساخت</span>
+                    <span class="legend-item"><span class="order-status-dot is-approved"></span>تأیید‌شده</span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table orders-table">
+                    <thead>
+                        <tr>
+                            <SortableHeader Title="مانده به تحویل" SortKey="RemainDays"
+                                            CurrentSortKey="@SortColumn" CurrentSortDirection="@SortDirection" OnSort="OnSort" />
+                            <SortableHeader Title="شماره سفارش" SortKey="DocNumber"
+                                            CurrentSortKey="@SortColumn" CurrentSortDirection="@SortDirection" OnSort="OnSort" />
+                            <SortableHeader Title="شرح سفارش" SortKey="ItemnoFdesc" CssClass="col-desc"
+                                            CurrentSortKey="@SortColumn" CurrentSortDirection="@SortDirection" OnSort="OnSort" />
+                            <th>تاریخ سفارش</th>
+                            <SortableHeader Title="کد محصول" SortKey="ItemNo"
+                                            CurrentSortKey="@SortColumn" CurrentSortDirection="@SortDirection" OnSort="OnSort" />
+                            <th>تیراژ سفارش</th>
+                            <th>موعد تحویل</th>
+                            <th class="col-desc">شرح مشتری</th>
+                            <th>طول شیت</th>
+                            <th>عرض مقوا</th>
+                            <th>ش. قالب</th>
+                            <th>کارت چاپی</th>
+                            <th>تعداد برگ</th>
+                            <th>تعداد رنگ</th>
+                            <th>تعداد تعدیل</th>
+                            <th>مونتاژ</th>
+                            <th>رسید انبار</th>
+                            <th>تاریخ دریافت</th>
+                            <th class="cell-actions">عملیات</th>
+                        </tr>
+                        <tr class="filter-row">
+                            <th></th>
+                            <th>
+                                <input type="text" class="filter-input" placeholder="جستجو..." aria-label="فیلتر شماره سفارش"
+                                       value="@FilterDocNumber"
+                                       @oninput="e => FilterDocNumber = e.Value?.ToString()"
+                                       @onchange="ApplyFilters"
+                                       @onkeydown="OnFilterKeyDown" />
+                            </th>
+                            <th>
+                                <input type="text" class="filter-input" placeholder="جستجو..." aria-label="فیلتر شرح سفارش"
+                                       value="@FilterItemnoFdesc"
+                                       @oninput="e => FilterItemnoFdesc = e.Value?.ToString()"
+                                       @onchange="ApplyFilters"
+                                       @onkeydown="OnFilterKeyDown" />
+                            </th>
+                            <th></th>
+                            <th>
+                                <input type="text" class="filter-input" placeholder="جستجو..." aria-label="فیلتر کد محصول"
+                                       value="@FilterItemNo"
+                                       @oninput="e => FilterItemNo = e.Value?.ToString()"
+                                       @onchange="ApplyFilters"
+                                       @onkeydown="OnFilterKeyDown" />
+                            </th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th class="cell-actions"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in OrderItems)
+                        {
+                            <tr class="order-row-@GetStatusKey(item)">
+                                <td>@item.RemainDays</td>
+                                <td class="order-doc-cell">
+                                    <span class="order-status-dot is-@GetStatusKey(item)" title="@GetStatusTitle(item)" aria-hidden="true"></span>@item.DocNumber
+                                </td>
+                                <td class="col-desc">@item.ItemnoFdesc</td>
+                                <td>@item.DocDate</td>
+                                <td>@item.ItemNo</td>
+                                <td>@item.OrderQty.ToString("0.##")</td>
+                                <td>@item.IssuDate</td>
+                                <td class="col-desc">@item.CustomerName</td>
+                                <td>@item.LengthSheet?.ToString("0.##")</td>
+                                <td>@item.WidthSheet?.ToString("0.##")</td>
+                                <td>@item.QalebNo</td>
+                                <td>@item.IdPrint</td>
+                                <td>@item.MoghavaQty.ToString("0.##")</td>
+                                <td>@item.ColorQty</td>
+                                <td>@item.AdaptQty.ToString("0.##")</td>
+                                <td>@item.MouldNo?.ToString("0.##")</td>
+                                <td>@item.InvQty</td>
+                                <td>@item.ReceiveDate</td>
+                                <td class="cell-actions">
+                                    <div class="row-actions">
+                                        @if (item.Approved)
+                                        {
+                                            <button type="button" class="btn btn-danger-soft btn-sm row-action-label" title="حذف دریافت" @onclick="() => OpenDeleteReceive(item)">
+                                                <i data-lucide="trash-2"></i> حذف دریافت
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-outline btn-sm row-action-label row-action-receive" title="دریافت سفارش" @onclick="() => OpenReceive(item)">
+                                                <i data-lucide="check-circle-2"></i> دریافت سفارش
+                                            </button>
+                                        }
+                                        <button type="button" class="btn btn-ghost btn-sm icon-only" title="سایر عملیات" aria-label="سایر عملیات"
+                                                aria-haspopup="menu" aria-expanded="@(ActionMenuItem == item ? "true" : "false")"
+                                                @onclick="e => ToggleActionMenu(item, e)">
+                                            <i data-lucide="more-vertical"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <Pager TotalItems="TotalItems"
+               PageSize="SearchParameter.PageSize"
+               CurrentPage="CurrentPage"
+               OnPageChanged="OnPageChanged"
+               OnPageSizeChanged="OnPageSizeChanged" />
+
+        @if (ActionMenuItem != null)
+        {
+            <div class="row-menu-backdrop" @onclick="CloseActionMenu"></div>
+            <div class="row-action-menu" role="menu" aria-label="سایر عملیات"
+                 style="left: min(@(ActionMenuLeft)px, calc(100vw - 220px)); top: min(@(ActionMenuTop)px, calc(100vh - 170px));">
+                <a href="/Technology?year=@ActionMenuItem.SaleYear&doc=@ActionMenuItem.DocNumber&item=@Uri.EscapeDataString(ActionMenuItem.ItemNo?.Trim() ?? string.Empty)"
+                   role="menuitem" @onclick="CloseActionMenu">
+                    <i data-lucide="workflow"></i> تکنولوژی ساخت
+                </a>
+                <a href="/Report/PrintOrder?year=@ActionMenuItem.SaleYear&doc=@ActionMenuItem.DocNumber&item=@Uri.EscapeDataString(ActionMenuItem.ItemNo?.Trim() ?? string.Empty)"
+                   target="_blank" rel="noopener" role="menuitem" @onclick="CloseActionMenu">
+                    <i data-lucide="printer"></i> پرینت سفارشنامه
+                </a>
+            </div>
+        }
+    }
+    else if (OrderItems != null)
+    {
+        <div class="card">
+            <div class="empty-state" style="padding: 2rem 1rem;">
+                <span class="empty-icon"><i data-lucide="inbox"></i></span>
+                <h3>موردی پیدا نشد</h3>
+            </div>
+        </div>
+    }
+
+    @* مودال دریافت سفارش (مرحله ۱: اطلاعات سفارش و ردیف‌ها، مرحله ۲: نتیجه و مراحل تکنولوژی) *@
+    @if (ReceiveModalOpen)
+    {
+        <div class="modal-overlay open" role="dialog" aria-modal="true" aria-label="دریافت سفارش">
+            <div class="modal-card modal-lg">
+                <div class="modal-head">
+                    <span class="modal-icon"><i data-lucide="check-circle-2"></i></span>
+                    <h3>
+                        @(ReceiveCompleted ? "نتیجه دریافت سفارش" : "دریافت سفارش")
+                        @if (ReceiveInfo != null)
+                        {
+                            <span> @ReceiveInfo.DocNumber</span>
+                        }
+                    </h3>
+                    <button type="button" class="modal-close" @onclick="CloseReceiveModal" aria-label="بستن" disabled="@ReceiveSaving">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+
+                @if (ReceiveLoading)
+                {
+                    <div class="page-loading"><span>در حال دریافت اطلاعات سفارش...</span></div>
+                }
+                else if (ReceiveError != null)
+                {
+                    <div class="alert is-danger mb-3">
+                        <i data-lucide="info"></i>
+                        <span>@ReceiveError</span>
+                    </div>
+                }
+
+                @if (!ReceiveLoading && ReceiveCompleted && ReceiveResult != null)
+                {
+                    <div class="alert is-success mb-3">
+                        <i data-lucide="info"></i>
+                        <span>@ReceiveResult.Message</span>
+                    </div>
+
+                    <h4 class="receive-subtitle">مراحل تکنولوژی ساخت ایجادشده</h4>
+                    @if (ReceiveResult.Steps.Any())
+                    {
+                        <div class="receive-table-wrap">
+                            <table class="data-table receive-table">
+                                <thead>
+                                    <tr>
+                                        <th>اولویت</th>
+                                        <th>کد محصول</th>
+                                        <th>شرح محصول</th>
+                                        <th>مرحله</th>
+                                        <th>فرآیند</th>
+                                        <th>دستگاه</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var step in ReceiveResult.Steps)
+                                    {
+                                        <tr>
+                                            <td>@step.Priority</td>
+                                            <td>@step.ItemProd</td>
+                                            <td>@step.ProductName</td>
+                                            <td>@step.StepName</td>
+                                            <td>@step.ProcessName</td>
+                                            <td>@step.MachineId</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="modal-text">مرحله‌ای برای تکنولوژی ساخت ایجاد نشد.</p>
+                    }
+                }
+                else if (!ReceiveLoading && !ReceiveCompleted && ReceiveInfo != null)
+                {
+                    <div class="receive-summary">
+                        <div class="receive-summary-item"><span class="jt-label">مشتری:</span><span class="jt-value">@ReceiveInfo.CustomerName</span></div>
+                        <div class="receive-summary-item"><span class="jt-label">شماره سفارش:</span><span class="jt-value">@ReceiveInfo.DocNumber</span></div>
+                        <div class="receive-summary-item"><span class="jt-label">شماره قرارداد:</span><span class="jt-value">@ReceiveInfo.ContractNo</span></div>
+                        <div class="receive-summary-item"><span class="jt-label">تاریخ سفارش:</span><span class="jt-value">@ReceiveInfo.DocDate</span></div>
+                        <div class="receive-summary-item"><span class="jt-label">موعد تحویل:</span><span class="jt-value">@ReceiveInfo.IssuDate</span></div>
+                        <div class="receive-summary-item"><span class="jt-label">جمع تیراژ:</span><span class="jt-value">@ReceiveInfo.TotalQty.ToString("N0", CultureInfo.InvariantCulture)</span></div>
+                        <div class="receive-summary-item"><span class="jt-label">جمع تیراژ با تلورانس:</span><span class="jt-value">@ReceiveInfo.Items.Sum(i => i.ToleranceQty).ToString("N0", CultureInfo.InvariantCulture)</span></div>
+                    </div>
+
+                    <h4 class="receive-subtitle">ردیف‌های سفارش</h4>
+                    <div class="receive-table-wrap">
+                        <table class="data-table receive-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 75px;">محصول</th>
+                                    <th>ردیف</th>
+                                    <th>کد کالا</th>
+                                    <th>شرح کالا</th>
+                                    <th>تعداد</th>
+                                    <th>تعداد تعدیل</th>
+                                    <th>درصد تلورانس</th>
+                                    <th>تیراژ نهایی</th>
+                                    <th>مونتاژ</th>
+                                    <th>طول × عرض</th>
+                                    <th>رنگ</th>
+                                    <th>کارت چاپ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var row in ReceiveInfo.Items)
+                                {
+                                    <tr>
+                                        <td>
+                                            <label class="receive-product-check" title="ردیف محصول است / نیست">
+                                                <input type="checkbox" checked="@row.IsProduct"
+                                                       @onchange="e => row.IsProduct = e.Value is bool b && b" />
+                                                <span>محصول</span>
+                                            </label>
+                                        </td>
+                                        <td>@row.Seq</td>
+                                        <td>@row.ProductId</td>
+                                        <td>@row.ProductName</td>
+                                        <td>@row.Quantity.ToString("N0", CultureInfo.InvariantCulture)</td>
+                                        <td>@row.AdaptQty.ToString("N0", CultureInfo.InvariantCulture)</td>
+                                        <td>@row.AllowTolerance.ToString("0.#", CultureInfo.InvariantCulture)٪</td>
+                                        <td>@row.ToleranceQty.ToString("N0", CultureInfo.InvariantCulture)</td>
+                                        <td>@row.MouldNo?.ToString("0.##")</td>
+                                        <td>@row.LengthSheet?.ToString("0.##") × @row.WidthSheet?.ToString("0.##")</td>
+                                        <td>@row.ColorQty</td>
+                                        <td>@row.PrintCartNo</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="receive-notes">
+                        <p><i data-lucide="info"></i> نرم‌افزار به صورت خودکار ردیف‌هایی (کد کالا) که محصول باشند را تشخیص می‌دهد (بر اساس قیمت واحد: مقدار ۱ به معنی غیرمحصول است).</p>
+                        <p>در صورتی که محصول بودن ردیف‌ها اشتباه است، آن‌ها را اصلاح نمایید.</p>
+                    </div>
+                }
+
+                <div class="modal-footer">
+                    @if (ReceiveCompleted)
+                    {
+                        <button type="button" class="btn btn-primary" @onclick="CloseReceiveModal">بستن</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline" @onclick="CloseReceiveModal" disabled="@ReceiveSaving">انصراف</button>
+                        <button type="button" class="btn btn-primary" @onclick="ConfirmReceive"
+                                disabled="@(ReceiveLoading || ReceiveSaving || ReceiveInfo == null || ReceiveError != null || !HasSelectedProductRows)">
+                            <i data-lucide="check-circle-2"></i>
+                            @(ReceiveSaving ? "در حال دریافت سفارش و ساخت تکنولوژی..." : "دریافت سفارش و ساخت تکنولوژی")
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    @* مودال حذف دریافت سفارش *@
+    @if (DeleteTarget != null)
+    {
+        <div class="modal-overlay open" role="dialog" aria-modal="true" aria-label="حذف دریافت سفارش">
+            <div class="modal-card modal-sm">
+                <div class="modal-head">
+                    <span class="modal-icon" style="background: var(--danger-soft); color: var(--danger);">
+                        <i data-lucide="trash-2"></i>
+                    </span>
+                    <h3>حذف دریافت سفارش</h3>
+                    <button type="button" class="modal-close" @onclick="CloseDeleteModal" aria-label="بستن" disabled="@DeleteSaving">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <p class="modal-text">
+                    آیا دریافت سفارش <strong>@DeleteTarget.DocNumber</strong> حذف شود؟
+                    با حذف دریافت، تکنولوژی ساخت ایجادشده و ثبت سفارش در تدوین هم برگشت داده می‌شود.
+                </p>
+                @if (DeleteError != null)
+                {
+                    <div class="alert is-danger mt-3">
+                        <i data-lucide="info"></i>
+                        <span>@DeleteError</span>
+                    </div>
+                }
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" @onclick="CloseDeleteModal" disabled="@DeleteSaving">خیر</button>
+                    <button type="button" class="btn btn-danger" @onclick="ConfirmDeleteReceive" disabled="@DeleteSaving">
+                        <i data-lucide="trash-2"></i>
+                        @(DeleteSaving ? "در حال حذف..." : "بله، حذف دریافت")
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</UserRoleWrapper>

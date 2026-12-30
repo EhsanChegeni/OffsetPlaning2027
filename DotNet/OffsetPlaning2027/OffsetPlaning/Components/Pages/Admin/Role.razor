@@ -19,7 +19,6 @@
         </div>
     </div>
 
-    <Alert Message="Message" />
     @if (Roles != null && Roles.Any())
     {
         <div class="card">
@@ -86,7 +85,6 @@
 
     <DialogModal @ref="NewModal" ModalTitle="نقش جدید" ModalId="add-new-role">
         <Body>
-            <Alert Message="Message" />
             <EditForm Model="NewRole" OnValidSubmit="New">
                 <DataAnnotationsValidator />
                 <div class="field">
@@ -119,7 +117,6 @@
 
     <DialogModal @ref="EditModal" ModalTitle="ویرایش نقش" ModalId="add-edit-role">
         <Body>
-            <Alert Message="Message" />
             <EditForm Model="RoleSelected" OnValidSubmit="Update">
                 <DataAnnotationsValidator />
                 <div class="field">
@@ -154,7 +151,6 @@
 
     <DialogModal @ref="RoleActionsModal" ModalTitle="دسترسی های این نقش" ModalId="add-action-role" Size="modal-lg">
         <Body>
-            <Alert Message="Message" />
             <div class="flex-row" style="margin-bottom: 1rem;">
                 <button @onclick='() => CurrentTabModal="Actions"' type="button" class="btn @(CurrentTabModal=="Actions"?"btn-primary":"btn-outline") btn-sm">
                     <i data-lucide="key"></i> لیست همه دسترسی ها

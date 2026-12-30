@@ -53,6 +53,17 @@
                 <span>تا تاریخ</span>
                 <input type="text" class="field-control" value="۱۴۰۵/۰۹/۲۹" aria-label="تا تاریخ">
               </label>
+              <label class="orders-filter-field">
+                <span>وضعیت</span>
+                <select class="field-control orders-status-select" aria-label="فیلتر وضعیت سفارش">
+                  <option value="">همه وضعیت‌ها</option>
+                  <option value="new">در انتظار تأیید</option>
+                  <option value="approved">تأیید‌شده (دریافت‌شده)</option>
+                  <option value="mto">تکنولوژی ساخت</option>
+                  <option value="scheduled">برنامه‌ریزی‌شده</option>
+                  <option value="closed">بسته‌شده</option>
+                </select>
+              </label>
               <button type="button" class="btn btn-primary btn-sm orders-filter-submit"><i data-lucide="search"></i> نمایش</button>
             </div>
             <div class="orders-filter-presets" role="group" aria-label="بازه‌های سریع">

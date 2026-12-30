@@ -7,7 +7,7 @@ using OffsetPlaning.Application.Services.Order.Queries;
 using OffsetPlaning.Dto.Order;
 using OffsetPlaning.Infrastructure.Helpers;
 
-namespace OffsetPlaning.Components.Pages
+namespace OffsetPlaning.Components.Pages.Reports
 {
     [Authorize]
     public partial class PrintOrder

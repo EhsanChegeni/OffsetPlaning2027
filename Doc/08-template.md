@@ -58,3 +58,10 @@
 4. رفتارهای تعاملی `admin.js` (dropdown، مودال `data-modal-*`، Toast `data-toast`، تم روشن/تاریک، سایدبار موبایل) را با نوشتن JS تکراری جایگزین نکنید.
 5. برای مودال‌های Blazor از `DialogModal`/`DeleteModal` استفاده کنید و کلاس `open` را دستی با JS حذف نکنید؛ این کامپوننت‌ها خودشان `data-blazor-modal`/`data-modal-close` و `OnClose` را مدیریت می‌کنند.
 6. صفحه باید فارسی/RTL باشد و از `PageAuthorizedComponentBase` استفاده کند.
+
+## ساختار پوشهٔ صفحات
+
+- هر صفحهٔ جدید را در پوشهٔ همان قابلیت زیر `Components/Pages/<Feature>/` بگذارید تا ریشهٔ `Pages` شلوغ نشود.
+- نمونه‌ها: `Pages/Orders/Orders.razor(.cs)`، `Pages/Reports/PrintOrder.razor(.cs)`، `Pages/Admin/*`، و صفحات placeholder در `Pages/Home`، `Pages/Planning`، `Pages/Perform`، `Pages/Reports`، `Pages/Technology`، `Pages/Tools`.
+- مسیر `@page` مستقل از نام پوشه است و تغییر نمی‌کند؛ فقط namespace صفحات دارای code-behind باید با نام پوشه هم‌خوان باشد.
+- در ریشهٔ `Pages` فقط صفحات سراسری مثل `Error.razor` و `NotFound.razor` بمانند.
